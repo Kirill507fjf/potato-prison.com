@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1215">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Картофельная тюрьма — Minecraft Edition</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; overflow: hidden; background: #0b1215; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; touch-action: none; }
+  #game { position: fixed; inset: 0; }
+
+  #bloodOverlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 4;
+    box-shadow: inset 0 0 90px rgba(210, 20, 20, 0); transition: box-shadow 0.4s;
+  }
+
+  .wins-corner {
+    position: fixed; top: 12px; left: 12px; z-index: 32;
+    background: linear-gradient(135deg, rgba(46, 36, 12, 0.94), rgba(24, 19, 7, 0.94));
+    border: 2px solid #e6b83a; border-radius: 10px;
+    padding: 7px 13px; font-size: 14px; font-weight: 800; color: #ffe37a;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5); pointer-events: none;
+  }
+
+  #menu {
+    position: fixed; inset: 0; z-index: 25;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 20% 15%, #2b4c39 0%, #101c18 55%, #070d0b 100%);
+    padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .panel {
+    width: min(560px, 96vw); padding: 22px;
+    background: rgba(19, 30, 24, 0.96); border: 3px solid #69a14e;
+    border-radius: 16px; text-align: center;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.85);
+    max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .logo-badge {
+    display: inline-block; background: #26402f; border: 1px solid #75b852;
+    color: #9be675; font-size: 11px; font-weight: bold; padding: 3px 10px;
+    border-radius: 99px; margin-bottom: 6px;
+  }
+  h1 { font-size: 27px; margin: 0 0 4px; text-shadow: 2px 3px 0 #000; }
+  .subtitle { color: #b5cfb7; font-size: 13px; margin: 0 0 14px; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #0d1612; padding: 5px; border-radius: 10px; border: 1px solid #2c4233; }
+  .tab-btn {
+    flex: 1; padding: 9px; margin: 0; border: none; border-radius: 7px;
+    background: transparent; color: #9db89f; font-weight: 700; font-size: 13px; cursor: pointer;
+    border-bottom: none !important;
+  }
+  .tab-btn.active { background: #4d8a34; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
+  .tab-pane { display: none; text-align: left; }
+  .tab-pane.active { display: block; }
+
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .choice-card {
+    background: #101b15; border: 2px solid #2e4535; border-radius: 10px;
+    padding: 10px; cursor: pointer; transition: 0.15s; text-align: left;
+  }
+  .choice-card:hover { border-color: #6ab04c; transform: translateY(-1px); }
+  .choice-card.selected { border-color: #8ce05a; background: #1c3324; box-shadow: 0 0 14px rgba(140, 224, 90, 0.2); }
+  .choice-card b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .choice-card span { font-size: 11px; color: #a7c2aa; }
+
+  label { display: block; text-align: left; font-size: 12px; color: #9ec2a0; margin-top: 10px; margin-bottom: 4px; font-weight: 600; }
+  select, input, button {
+    width: 100%; padding: 10px 12px; margin-top: 4px;
+    border: 2px solid #354e3c; border-radius: 8px; font-size: 14px;
+    background: #0e1813; color: #fff; outline: none;
+    font-family: inherit;
+  }
+  input:focus, select:focus { border-color: #82d152; }
+  button {
+    background: #67b43c; color: #0b1807; font-weight: 800;
+    border: none; border-bottom: 4px solid #417a21;
+    cursor: pointer; transition: transform 0.08s, background 0.15s;
+  }
+  button:hover { background: #80d64f; }
+  button:active { transform: translateY(2px); border-bottom-width: 2px; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary { background: #345a75; color: #fff; border-bottom-color: #1f394c; }
+  button.secondary:hover { background: #467698; }
+  button.gold { background: #d4a12a; color: #1f1402; border-bottom-color: #8f6812; }
+  button.gold:hover { background: #edb93e; }
+
+  .row { display: flex; gap: 8px; margin-top: 6px; }
+  .row > * { flex: 1; }
+  #status { margin-top: 8px; font-size: 12px; color: #b5d6b7; text-align: center; min-height: 16px; }
+
+  .friend-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #0f1914; border: 1px solid #324a39; padding: 8px 10px; border-radius: 8px; margin-top: 6px;
+  }
+  .friend-row button { width: auto; padding: 6px 10px; margin: 0; font-size: 12px; }
+
+  #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+  .info {
+    position: absolute; top: 54px; left: 12px;
+    background: rgba(12, 20, 16, 0.86); border: 2px solid #4e6f54;
+    padding: 10px 13px; border-radius: 10px; line-height: 1.5; font-size: 13px;
+    min-width: 235px;
+  }
+  .bars { margin-top: 6px; padding-top: 6px; border-top: 1px solid #314936; display: grid; gap: 4px; }
+  .bar-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .bar-track { flex: 1; height: 9px; background: #0a100d; border-radius: 5px; overflow: hidden; border: 1px solid #384e3c; }
+  .bar-fill { height: 100%; transition: width 0.2s; }
+
+  .top-right {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; gap: 7px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 52vw;
+  }
+  .hud-btn {
+    width: auto; padding: 8px 11px; margin: 0; font-size: 12px;
+    background: rgba(16, 26, 21, 0.92); color: #fff;
+    border: 2px solid #59825d; border-bottom-width: 3px; position: relative;
+  }
+  .hud-btn:hover { background: #294233; }
+  .badge {
+    position: absolute; top: -6px; right: -6px;
+    background: #e3483b; color: #fff; font-size: 10px; font-weight: bold;
+    padding: 2px 5px; border-radius: 99px; display: none;
+  }
+
+  .consumables {
+    position: absolute; bottom: 14px; left: 12px;
+    display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap;
+  }
+  .cons-btn {
+    width: auto; padding: 7px 10px; margin: 0; font-size: 12px;
+    background: rgba(16, 26, 21, 0.9); color: #fff;
+    border: 2px solid #6b8f5e; border-bottom-width: 3px;
+  }
+
+  #message {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(12, 20, 16, 0.9); border: 2px solid #6b9169;
+    padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: bold;
+    text-align: center; max-width: 38vw;
+  }
+  #alertBanner {
+    position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+    background: rgba(180, 32, 28, 0.94); border: 2px solid #ff9d96;
+    padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: bold;
+    display: none; animation: pulse 0.65s infinite alternate; text-align: center;
+  }
+  @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.04); } }
+
+  #rescueBanner {
+    display: none; position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%);
+    z-index: 20; background: rgba(20, 28, 34, 0.94); border: 3px solid #ff6b63;
+    border-radius: 14px; padding: 14px 24px; text-align: center; min-width: 300px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+  }
+
+  #crosshair {
+    position: absolute; top: 50%; left: 50%;
+    width: 10px; height: 10px; transform: translate(-50%, -50%);
+    border: 2px solid rgba(255,255,255,0.92); border-radius: 50%;
+    box-shadow: 0 0 4px #000;
+  }
+  #interactPrompt {
+    position: absolute; top: 55%; left: 50%; transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.82); border: 2px solid #82d44e;
+    padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold;
+    display: none; text-align: center;
+  }
+  #hint {
+    position: absolute; bottom: 14px; right: 12px;
+    background: rgba(12, 20, 16, 0.82); padding: 7px 12px;
+    border-radius: 8px; font-size: 11px; color: #cde0ce;
+  }
+
+  #mobile {
+    display: none; position: absolute; bottom: 60px; left: 16px; right: 16px;
+    justify-content: space-between; align-items: flex-end; pointer-events: none;
+  }
+  #stick {
+    width: 112px; height: 112px; border-radius: 50%;
+    background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.45);
+    position: relative; touch-action: none; pointer-events: auto;
+  }
+  #knob {
+    width: 44px; height: 44px; background: rgba(255,255,255,0.75);
+    border-radius: 50%; position: absolute; left: 32px; top: 32px;
+  }
+  #actions { display: flex; gap: 8px; pointer-events: auto; }
+  #actions button { width: 74px; height: 60px; margin: 0; font-size: 12px; border-radius: 10px; }
+
+  @media (pointer: coarse) {
+    #mobile { display: flex; }
+    #hint { display: none; }
+    #message { top: 64px; max-width: 72vw; font-size: 12px; }
+    .info { top: 108px; font-size: 12px; min-width: 0; max-width: 62vw; padding: 8px 10px; }
+    .top-right { max-width: 70vw; gap: 5px; }
+    .hud-btn { padding: 6px 8px; font-size: 11px; }
+    .consumables { bottom: 180px; }
+  }
+
+  body[data-device="touch"] .desktop-only { display: none !important; }
+  body[data-device="desktop"] .touch-only { display: none !important; }
+
+  .modal {
+    display: none; position: fixed; inset: 0; z-index: 35;
+    background: rgba(0, 0, 0, 0.74); align-items: center; justify-content: center; padding: 14px;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    width: min(540px, 96vw); max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: #18241d; border: 3px solid #6b9e54; border-radius: 14px;
+    padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.88); text-align: center;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .modal-header h2 { margin: 0; font-size: 19px; }
+  .close-btn { width: auto; padding: 6px 12px; margin: 0; background: #a83c35; color: #fff; border-bottom-color: #6b221e; }
+
+  #peelCanvas {
+    background: #2b2015; border: 3px solid #8a643b; border-radius: 12px;
+    cursor: none; touch-action: none; max-width: 100%; display: block; margin: 8px auto;
+  }
+  .progress-bar {
+    width: 100%; height: 16px; background: #0f1612; border-radius: 8px;
+    overflow: hidden; border: 2px solid #446148; margin: 6px 0;
+  }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #74c446, #b9e05a); transition: width 0.08s; }
+
+  .shop-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #111b16; border: 2px solid #354c3b; border-radius: 10px;
+    padding: 9px 11px; margin-bottom: 8px; text-align: left;
+  }
+  .shop-item h4 { margin: 0 0 2px; font-size: 14px; }
+  .shop-item p { margin: 0; font-size: 11px; color: #a8c0aa; }
+  .shop-item button { width: auto; min-width: 96px; margin: 0; padding: 8px 10px; font-size: 12px; }
+
+  #sleepFade {
+    position: fixed; inset: 0; z-index: 45; background: #000;
+    display: none; align-items: center; justify-content: center; flex-direction: column;
+    font-size: 25px; font-weight: bold; opacity: 0; transition: opacity 0.6s; text-align: center; padding: 20px;
+  }
+  #nameTags { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .nametag {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(0,0,0,0.65); padding: 2px 7px; border-radius: 4px;
+    font-size: 12px; font-weight: bold; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div id="game"></div>
+<div id="bloodOverlay"></div>
+<div id="nameTags"></div>
+
+<div class="wins-corner">🏆 Побед: <span id="uiWins">0</span></div>
+
+<div id="menu">
+  <div class="panel">
+    <div class="logo-badge">MINECRAFT EDITION · 3D + СОХРАНЕНИЕ v2</div>
+    <h1>🥔 Картофельная тюрьма</h1>
+    <p class="subtitle">Реальная куча картошки · Овощечистка · Кровь и Медпункт · Друзья</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabPlay">🎮 Игра</button>
+      <button class="tab-btn" data-tab="tabFriends">👥 Друзья</button>
+      <button class="tab-btn" data-tab="tabSave">💾 Сохранение</button>
+    </div>
+
+    <div id="tabPlay" class="tab-pane active">
+      <label>Твоё имя</label>
+      <input id="playerName" placeholder="Игрок" maxlength="16" value="Игрок">
+
+      <label>Выбор карты</label>
+      <div class="choice-grid" id="mapChoices">
+        <div class="choice-card selected" data-map="prison">
+          <b>🏛️ Тюремная территория</b>
+          <span>Камеры, решётки, почта, медпункт и большой двор</span>
+        </div>
+        <div class="choice-card" data-map="army">
+          <b>🪖 Военная база</b>
+          <span>Казарма, военная губа, грузовик, почта и медпункт</span>
+        </div>
+      </div>
+
+      <label>Стартовый бонус (выбор перка)</label>
+      <div class="choice-grid" id="perkChoices">
+        <div class="choice-card selected" data-perk="money">
+          <b>💰 Заначка (+60 ₽)</b>
+          <span>Быстрый старт на первые улучшения</span>
+        </div>
+        <div class="choice-card" data-perk="gloves">
+          <b>🧤 Защита рук (+1 ур.)</b>
+          <span>Снижает риск порезаться в мини-игре</span>
+        </div>
+        <div class="choice-card" data-perk="ration">
+          <b>🥪 Сытный паёк</b>
+          <span>+3 Еды, +3 Воды и +2 Пластыря</span>
+        </div>
+        <div class="choice-card" data-perk="basket">
+          <b>🧺 Вместительность (+2)</b>
+          <span>Можешь носить до 7 картошек сразу</span>
+        </div>
+      </div>
+
+      <label>Сложность (сколько реально картошек в куче)</label>
+      <select id="difficultySelect">
+        <option value="10000">Лёгкий — 10 000 картошек</option>
+        <option value="100000">Средний — 100 000 картошек</option>
+        <option value="1000000">Сложный — 1 000 000 картошек</option>
+        <option value="10000000">💀 Ультра-сложный — 10 000 000 картошек</option>
+      </select>
+
+      <div id="continueBox" style="display:none; margin-top:10px;">
+        <button id="btnContinue" class="gold">▶ ПРОДОЛЖИТЬ (<span id="saveSummary"></span>)</button>
+      </div>
+      <button id="btnStart" style="margin-top:8px;">▶ НАЧАТЬ НОВУЮ ИГРУ</button>
+      <div id="engineStatus" style="margin-top:6px;font-size:11px;color:#9fc4a2;text-align:center;">Загрузка 3D-движка...</div>
+    </div>
+
+    <div id="tabFriends" class="tab-pane">
+      <label style="margin-top:0;">Твоя комната для друзей (бесплатный P2P)</label>
+      <div class="row">
+        <button id="btnCreateRoom" class="secondary">🏠 Создать комнату</button>
+        <button id="btnCopyInvite" class="gold">🔗 Ссылка-приглашение</button>
+      </div>
+
+      <label>Код комнаты друга</label>
+      <div class="row">
+        <input id="roomCode" placeholder="Вставь код комнаты..." style="margin-top:0;">
+        <button id="btnJoinRoom" class="secondary" style="width:auto; min-width:100px; margin-top:0;">Войти</button>
+      </div>
+      <div id="status">Создай комнату и отправь ссылку или код друзьям!</div>
+
+      <label style="margin-top:12px;">Список друзей</label>
+      <div class="row">
+        <input id="friendNameInput" placeholder="Имя друга" maxlength="16" style="margin-top:0;">
+        <input id="friendCodeInput" placeholder="Код комнаты" style="margin-top:0;">
+        <button id="btnAddFriend" style="width:auto; margin-top:0;">+ Добавить</button>
+      </div>
+      <div id="friendsListMenu" style="margin-top:8px; max-height:150px; overflow-y:auto;"></div>
+    </div>
+
+    <div id="tabSave" class="tab-pane">
+      <p style="font-size:13px; color:#c8dec9; margin-top:0;">
+        Игра автоматически сохраняет прогресс и поддерживает миграцию со старых версий.
+      </p>
+      <div id="saveDetailsBox" style="background:#0f1914; padding:12px; border-radius:10px; border:1px solid #354e3c; font-size:13px;"></div>
+      <div class="row" style="margin-top:10px;">
+        <button id="btnResetRunSave" class="close-btn" style="padding:10px;">Сбросить забег (оставить победы и друзей)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="hud">
+  <div class="info">
+    🥔 Очищено: <b id="uiCleaned">0</b> / <span id="uiGoal">10 000</span><br>
+    ⛰️ В куче: <b id="uiPile">10 000</b> шт.<br>
+    🧺 В руках: <b id="uiHeld">0</b> / <span id="uiMaxHeld">5</span><br>
+    🍽️ Стол / Станция: <b id="uiTable">0</b> / <b id="uiStation">0</b><br>
+    💰 Деньги: <b id="uiMoney">0</b> ₽<br>
+    📅 День <b id="uiDay">1</b> · <span id="uiTime">Утро</span> · 👥 <b id="uiPlayers">1</b>
+
+    <div class="bars">
+      <div class="bar-row">❤️ <div class="bar-track"><div id="barHp" class="bar-fill" style="width:100%;background:#e34942;"></div></div> <span id="valHp">100</span></div>
+      <div class="bar-row">🍖 <div class="bar-track"><div id="barHunger" class="bar-fill" style="width:100%;background:#e3973b;"></div></div> <span id="valHunger">100</span></div>
+      <div class="bar-row">💧 <div class="bar-track"><div id="barThirst" class="bar-fill" style="width:100%;background:#3ba8e3;"></div></div> <span id="valThirst">100</span></div>
+    </div>
+    <div id="woundStatus" style="margin-top:4px;font-size:12px;color:#ff8a80;display:none;">🩸 Рана! Капает кровь!</div>
+  </div>
+
+  <div class="top-right">
+    <button id="btnFriendsHud" class="hud-btn">👥 Друзья [F]</button>
+    <button id="btnShop" class="hud-btn">🛒 Магазин [B]</button>
+    <button id="btnMail" class="hud-btn">✉️ Почта [M]<span id="mailBadge" class="badge">!</span></button>
+    <button id="btnVoice" class="hud-btn">🎤 Микрофон [V]</button>
+  </div>
+
+  <div class="consumables">
+    <button id="btnUseFood" class="cons-btn">🥪 Еда [1]: <b id="cntFood">1</b></button>
+    <button id="btnUseWater" class="cons-btn">💧 Вода [2]: <b id="cntWater">1</b></button>
+    <button id="btnUseBandage" class="cons-btn">🩹 Пластырь [3]: <b id="cntBandage">1</b></button>
+  </div>
+
+  <div id="message">Иди к большой куче картошки и жми E!</div>
+  <div id="alertBanner"></div>
+  <div id="crosshair"></div>
+  <div id="interactPrompt">[E] Действие</div>
+  <div id="hint" class="desktop-only">WASD — идти · Мышь (клик или зажатие) — обзор · E — действие · 1/2/3 — еда/вода/пластырь · F — друзья · B — магазин</div>
+
+  <div id="mobile">
+    <div id="stick"><div id="knob"></div></div>
+    <div id="actions">
+      <button id="btnMobInteract">ВЗЯТЬ / E</button>
+      <button id="btnMobVoice" class="secondary">🎤</button>
+    </div>
+  </div>
+</div>
+
+<div id="rescueBanner">
+  <div style="font-size:20px; font-weight:800; color:#ff8780;">🚑 Вы потеряли сознание!</div>
+  <div style="font-size:13px; color:#d7e3d8; margin:6px 0;">Два охранника несут вас на носилках в Медпункт...</div>
+  <div style="font-size:22px; font-weight:900; color:#ffe07a;">Осталось ждать: <span id="rescueSeconds">15</span> сек.</div>
+</div>
+
+<div id="peelModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="peelTitle">🔪 Чистка картошки</h2>
+      <button id="btnClosePeel" class="close-btn">✕</button>
+    </div>
+    <p style="margin:2px 0 6px; font-size:13px; color:#c8dec9;">
+      Веди овощечистку <b>аккуратно</b>! Быстро дёргаешь — плохая чистка и порез руки!
+    </p>
+    <canvas id="peelCanvas" width="380" height="270"></canvas>
+    <div class="progress-bar"><div id="peelFill" class="progress-fill"></div></div>
+    <div style="display:flex; justify-content:space-between; font-size:13px; color:#b7ceb8; gap:6px; flex-wrap:wrap;">
+      <span>Очищено: <b id="peelPct">0%</b></span>
+      <span>Качество: <b id="peelQuality" style="color:#85e364;">100%</b></span>
+      <span>В партии: <b id="peelLeft">0</b> шт.</span>
+    </div>
+  </div>
+</div>
+
+<div id="shopModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>🛒 Магазин и Снаряжение</h2>
+      <button id="btnCloseShop" class="close-btn">✕</button>
+    </div>
+    <p style="margin:0 0 10px; font-size:14px; color:#cfe4cf;">Твои деньги: <b id="shopMoney">0</b> ₽</p>
+    <div id="shopList"></div>
+  </div>
+</div>
+
+<div id="mailModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>📮 Отделение Почты</h2>
+      <button id="btnCloseMail" class="close-btn">✕</button>
+    </div>
+    <div id="mailContent" style="padding:8px 0;"></div>
+  </div>
+</div>
+
+<div id="friendsModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>👥 Друзья и Приглашения</h2>
+      <button id="btnCloseFriends" class="close-btn">✕</button>
+    </div>
+    <p style="font-size:13px; color:#c4dcc5; margin-top:0;">Приглашай друзей в комнату, чтобы чистить картошку вместе!</p>
+    <div id="inGameRoomBox" style="background:#101b15; padding:10px; border-radius:10px; border:1px solid #354e3c; margin-bottom:10px;"></div>
+    <div id="friendsListHud"></div>
+  </div>
+</div>
+
+<div id="victoryModal" class="modal">
+  <div class="modal-card">
+    <div style="font-size:54px;">🏆</div>
+    <h2 style="color:#ffe37a; margin:6px 0;">ПОБЕДА! ПЛАН ВЫПОЛНЕН!</h2>
+    <p style="color:#d4e8d5;">Вы очистили всю картошку! Победа засчитана в твой счётчик в углу экрана!</p>
+    <div class="row" style="margin-top:14px;">
+      <button id="btnVictoryContinue" class="secondary">Продолжить гулять</button>
+      <button id="btnVictoryNewRun" class="gold">Новый забег (+1 победа сохранена!)</button>
+    </div>
+  </div>
+</div>
+
+<div id="sleepFade">
+  <div id="sleepTitle">💤 Сладких снов...</div>
+  <div id="sleepSub" style="font-size:15px; color:#9ec7a0; margin-top:8px;">Наступает новый день!</div>
+</div>
+
+<script type="module">
+// ==========================================
+// АВТООПРЕДЕЛЕНИЕ УСТРОЙСТВА
+// ==========================================
+(function detectDevice() {
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  document.body.dataset.device = isTouch ? 'touch' : 'desktop';
+})();
+
+// ==========================================
+// БЕЗОПАСНОЕ ХРАНИЛИЩЕ
+// ==========================================
+const memStore = {};
+const safeStorage = {
+  get(k) { try { return window.localStorage.getItem(k); } catch { return memStore[k] ?? null; } },
+  set(k, v) { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch {} }
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ==========================================
+// ЗАГРУЗКА THREE.JS
+// ==========================================
+let THREE = null;
+const threeLoadPromise = (async () => {
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.js'
+  ];
+  for (const url of urls) {
+    try {
+      THREE = await import(url);
+      const el = document.getElementById('engineStatus');
+      if (el) { el.textContent = '✅ 3D-движок готов к игре!'; el.style.color = '#9fc4a2'; }
+      return THREE;
+    } catch {}
+  }
+  const el = document.getElementById('engineStatus');
+  if (el) { el.textContent = '⚠️ Нет интернета для загрузки Three.js.'; el.style.color = '#ff8a80'; }
+  return null;
+})();
+
+// ==========================================
+// СОХРАНЕНИЯ
+// ==========================================
+const SAVE_KEY = 'potato_prison_save_v2';
+const LEGACY_KEYS = ['potato_prison_save_v1', 'potato_prison_save', 'potatoSave'];
+
+function defaultSaveData() {
+  return { saveVersion: 2, wins: 0, friends: [], activeRun: null };
+}
+
+function migrateSave(data) {
+  const base = defaultSaveData();
+  if (!data || typeof data !== 'object') return base;
+  if (!data.saveVersion || data.saveVersion < 2) {
+    base.wins = Number(data.wins || 0);
+    base.friends = Array.isArray(data.friends) ? data.friends : [];
+    if (typeof data.cleaned === 'number' || typeof data.money === 'number') {
+      base.activeRun = {
+        mapType: data.mapType || 'prison',
+        playerName: data.playerName || 'Игрок',
+        perk: data.perk || 'money',
+        cleaned: Number(data.cleaned || 0),
+        goal: Number(data.goal || 10000),
+        pileRemaining: Number(data.pileRemaining ?? data.goal ?? 10000),
+        money: Number(data.money || 0),
+        day: Number(data.day || 1),
+        maxHeld: Number(data.maxHeld || 5),
+        foodCount: Number(data.foodCount ?? 1),
+        waterCount: Number(data.waterCount ?? 1),
+        bandageCount: Number(data.bandageCount ?? 1),
+        upgrades: { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0, ...(data.upgrades || {}) },
+        mailClaimedDay: Number(data.mailClaimedDay || 0),
+        runWon: Boolean(data.runWon || false)
+      };
+    }
+    return base;
+  }
+  return {
+    saveVersion: 2,
+    wins: Number(data.wins || 0),
+    friends: Array.isArray(data.friends) ? data.friends : [],
+    activeRun: data.activeRun ? {
+      ...data.activeRun,
+      upgrades: { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0, ...(data.activeRun.upgrades || {}) }
+    } : null
+  };
+}
+
+function loadGlobalSave() {
+  let raw = safeStorage.get(SAVE_KEY);
+  if (!raw) {
+    for (const lk of LEGACY_KEYS) {
+      const legacy = safeStorage.get(lk);
+      if (legacy) { raw = legacy; break; }
+    }
+  }
+  if (!raw) return defaultSaveData();
+  try { return migrateSave(JSON.parse(raw)); } catch { return defaultSaveData(); }
+}
+
+let globalSave = loadGlobalSave();
+
+// ==========================================
+// ЗВУКИ
+// ==========================================
+let actx = null;
+function playSound(type) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!actx) actx = new AudioCtx();
+    if (actx.state === 'suspended') actx.resume();
+    const now = actx.currentTime, osc = actx.createOscillator(), gain = actx.createGain();
+    osc.connect(gain); gain.connect(actx.destination);
+    if (type === 'pickup') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(340, now); osc.frequency.exponentialRampToValueAtTime(560, now + 0.08);
+      gain.gain.setValueAtTime(0.13, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (type === 'peel') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(170 + Math.random()*80, now);
+      gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.004, now + 0.04);
+      osc.start(now); osc.stop(now + 0.04);
+    } else if (type === 'hurt') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, now); osc.frequency.linearRampToValueAtTime(75, now + 0.2);
+      gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+      osc.start(now); osc.stop(now + 0.22);
+    } else if (type === 'coin') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(820, now); osc.frequency.setValueAtTime(1120, now + 0.07);
+      gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === 'whistle') {
+      osc.type = 'square'; osc.frequency.setValueAtTime(1150, now); osc.frequency.linearRampToValueAtTime(720, now + 0.28);
+      gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    } else if (type === 'bark') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(290, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+      gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
+      osc.start(now); osc.stop(now + 0.13);
+    } else if (type === 'mail' || type === 'win') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.09); osc.frequency.setValueAtTime(784, now + 0.18);
+      if (type === 'win') osc.frequency.setValueAtTime(1046, now + 0.27);
+      gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+      osc.start(now); osc.stop(now + 0.45);
+    }
+  } catch {}
+}
+
+// ==========================================
+// ДАННЫЕ
+// ==========================================
+const POTATO_TYPES = {
+  normal: { name: 'Обычная картошка', value: 1, money: 20, hex: 0xc49349, skinCss: '#a87534', fleshCss: '#f3d97d', eyeCss: '#634017', prob: 0.60 },
+  red:    { name: 'Красная фермерская', value: 2, money: 45, hex: 0xc24b42, skinCss: '#b53f37', fleshCss: '#fae69b', eyeCss: '#661a14', prob: 0.20 },
+  purple: { name: 'Фиолетовая элитная', value: 3, money: 85, hex: 0x7a42a8, skinCss: '#6d3999', fleshCss: '#d9b5f7', eyeCss: '#3c165c', prob: 0.10 },
+  giant:  { name: 'Гигантская картошка', value: 5, money: 130, hex: 0xa67335, skinCss: '#8f5f24', fleshCss: '#ffe88c', eyeCss: '#4a2e0b', prob: 0.07 },
+  golden: { name: 'Золотая легендарная', value: 10, money: 320, hex: 0xffd740, skinCss: '#f5b800', fleshCss: '#fff8c2', eyeCss: '#9c6e00', prob: 0.03 }
+};
+function randomPotatoVariety() {
+  const r = Math.random(); let acc = 0;
+  for (const [k, info] of Object.entries(POTATO_TYPES)) { acc += info.prob; if (r <= acc) return k; }
+  return 'normal';
+}
+
+const state = {
+  started: false, mapType: 'prison', perk: 'money', playerName: 'Игрок',
+  wins: globalSave.wins || 0, runWon: false,
+  cleaned: 0, goal: 10000, pileRemaining: 10000, money: 0, day: 1, timeOfDay: 0.22, nightTimer: 15,
+  heldPotatoes: [], maxHeld: 5, tablePotatoes: [], stationStored: 0, stationProgress: 0,
+  hp: 100, hunger: 100, thirst: 100, woundLevel: 0, foodCount: 1, waterCount: 1, bandageCount: 1,
+  idleSeconds: 0, sleeping: false, modalOpen: false, unconscious: false, rescueTimer: 15,
+  upgrades: { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0 },
+  mailClaimedDay: 0
+};
+
+let scene, camera, renderer, clock, sunLight, hemiLight;
+let sunMesh, moonMesh, starsPoints, streetLights = [];
+let player, fpArmGroup, fpWoundMesh, heldPotatoMesh;
+let colliders = [], interactables = [];
+let pileInstanced, pileData = [], pileCoreMesh, pileBasePos;
+let tablePotatoMeshes = [], stationVisualMesh = null;
+let dogs = [], guardNPC = null, guardState = 'patrol';
+let stretcherRig = null, bloodDrops = [], bloodPuddles = [];
+let bleedDropTimer = 0;
+let yaw = 0, pitch = 0, keys = {}, moveX = 0, moveY = 0, autoCollectTimer = 0;
+let raycaster, isMouseDragging = false, lastDragX = 0, lastDragY = 0;
+let bloodDropGeo, bloodMat, puddleGeo;
+let wasNight = false, hudTimer = 0, saveTimer = 0;
+let engineReady = false, gameStarting = false;
+
+// Глобальные выбранные опции меню
+let selectedMap = 'prison', selectedPerk = 'money';
+
+let peer = null, isHost = false, connections = {}, remotePlayers = {}, myPeerId = '';
+let voiceStream = null, voiceEnabled = false, PeerCtor = null, roomCodeCurrent = '';
+let netTimer = 0;
+const remoteAudios = {};
+
+// ==========================================
+// ТЕКСТУРЫ
+// ==========================================
+const textures = {};
+function makePixelTexture(drawFn) {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+  drawFn(c.getContext('2d'));
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function fillNoise(ctx, colors) {
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)]; ctx.fillRect(x, y, 1, 1);
+  }
+}
+function initTextures() {
+  textures.grass = makePixelTexture(ctx => fillNoise(ctx, ['#4d8c32','#579c3a','#457f2c','#62a844']));
+  textures.sand = makePixelTexture(ctx => fillNoise(ctx, ['#6c7852','#5f6b48','#79855d','#55613f']));
+  textures.dirt = makePixelTexture(ctx => fillNoise(ctx, ['#6b4b32','#5e412b','#7a5639']));
+  textures.stone = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#7b8084','#6e7378','#868b8f']); ctx.fillStyle = '#505458';
+    for (let y = 0; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+    for (let y = 0; y < 16; y += 8) { ctx.fillRect(4, y, 1, 4); ctx.fillRect(12, y+4, 1, 4); }
+  });
+  textures.brick = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#94473b','#853c31','#a35043']); ctx.fillStyle = '#bfb3a8';
+    for (let y = 0; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+    for (let y = 0; y < 16; y += 8) { ctx.fillRect(5, y, 1, 4); ctx.fillRect(13, y+4, 1, 4); }
+  });
+  textures.medWall = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#edf2f5','#e1e8ec','#f5f8fa']); ctx.fillStyle = '#d4312c';
+    ctx.fillRect(7, 3, 2, 10); ctx.fillRect(3, 7, 10, 2);
+  });
+  textures.camo = makePixelTexture(ctx => fillNoise(ctx, ['#4c5d42','#3e4d36','#5a694e','#6a6f52']));
+  textures.wood = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#9c6f44','#8d6139','#a87b4e']); ctx.fillStyle = '#6e4928';
+    for (let y = 0; y < 16; y += 4) ctx.fillRect(0, y, 16, 1);
+  });
+  textures.log = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#523922','#452f1b','#5e4328']); ctx.fillStyle = '#382514';
+    for (let x = 2; x < 16; x += 4) ctx.fillRect(x, 0, 1, 16);
+  });
+  textures.leaves = makePixelTexture(ctx => fillNoise(ctx, ['#2f6e27','#3a8230','#24591d','#439137']));
+  textures.bars = makePixelTexture(ctx => {
+    ctx.clearRect(0, 0, 16, 16); ctx.fillStyle = '#3a4147';
+    ctx.fillRect(0, 0, 16, 2); ctx.fillRect(0, 14, 16, 2);
+    for (let x = 2; x < 16; x += 4) ctx.fillRect(x, 0, 2, 16);
+  });
+  textures.floor = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#5f6468','#555a5e','#696e72']); ctx.fillStyle = '#474b4f';
+    ctx.fillRect(0, 0, 16, 1); ctx.fillRect(0, 0, 1, 16);
+  });
+  textures.potato = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#ffffff','#f0f0f0','#e3e3e3','#d4d4d4']); ctx.fillStyle = '#999';
+    ctx.fillRect(3, 4, 2, 1); ctx.fillRect(10, 9, 2, 2); ctx.fillRect(6, 13, 1, 1);
+  });
+  textures.bedRed = makePixelTexture(ctx => {
+    ctx.fillStyle = '#b8322a'; ctx.fillRect(0, 0, 16, 16); ctx.fillStyle = '#99251e'; ctx.fillRect(0, 10, 16, 6);
+    ctx.fillStyle = '#eee'; ctx.fillRect(2, 1, 12, 4);
+  });
+  textures.mail = makePixelTexture(ctx => {
+    ctx.fillStyle = '#2d6ea3'; ctx.fillRect(0, 0, 16, 16); ctx.fillStyle = '#1f5078'; ctx.fillRect(0, 12, 16, 4);
+    ctx.fillStyle = '#fff'; ctx.fillRect(3, 5, 10, 6); ctx.fillStyle = '#d44'; ctx.fillRect(13, 2, 2, 6);
+  });
+  textures.machine = makePixelTexture(ctx => {
+    fillNoise(ctx, ['#475563','#526273','#3b4754']); ctx.fillStyle = '#6fd44e'; ctx.fillRect(3, 3, 4, 3);
+    ctx.fillStyle = '#e8b938'; ctx.fillRect(9, 3, 4, 3);
+  });
+  textures.skin = makePixelTexture(ctx => fillNoise(ctx, ['#e0b088','#d6a47c']));
+  textures.prisonShirt = makePixelTexture(ctx => {
+    for (let y = 0; y < 16; y++) { ctx.fillStyle = (Math.floor(y/2) % 2 === 0) ? '#e67e22' : '#f0ece1'; ctx.fillRect(0, y, 16, 1); }
+  });
+  textures.armyShirt = makePixelTexture(ctx => fillNoise(ctx, ['#475e3c','#59734c','#394d30']));
+  textures.guardShirt = makePixelTexture(ctx => fillNoise(ctx, ['#23395d','#1d304f','#2c4670']));
+}
+
+function mat(tex, opts = {}) {
+  return new THREE.MeshStandardMaterial({
+    map: tex, color: opts.color ?? 0xffffff, roughness: opts.roughness ?? 0.9,
+    metalness: opts.metalness ?? 0.05, transparent: opts.transparent ?? false,
+    alphaTest: opts.alphaTest ?? 0, side: opts.side ?? THREE.FrontSide
+  });
+}
+
+function addBlock(x, y, z, sx, sy, sz, material, addCollider = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+  mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh);
+  if (addCollider) colliders.push({ minX: x-sx/2, maxX: x+sx/2, minY: y-sy/2, maxY: y+sy/2, minZ: z-sz/2, maxZ: z+sz/2 });
+  return mesh;
+}
+
+function createPotatoGeometry(scale = 1) {
+  const geo = new THREE.IcosahedronGeometry(0.3 * scale, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+    const lump = 1 + 0.14 * Math.sin(vx * 7 + vy * 5) + 0.1 * Math.cos(vz * 6 - vx * 4);
+    pos.setXYZ(i, vx * 1.15 * lump, vy * 0.78 * lump, vz * 1.42 * lump);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function createPotatoMesh(variety = 'normal', scale = 1) {
+  const info = POTATO_TYPES[variety] || POTATO_TYPES.normal;
+  const s = variety === 'giant' ? scale * 1.45 : scale;
+  const mesh = new THREE.Mesh(
+    createPotatoGeometry(s),
+    mat(textures.potato, { color: info.hex, metalness: variety === 'golden' ? 0.55 : 0.05, roughness: variety === 'golden' ? 0.35 : 0.9 })
+  );
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+
+function createMinecraftCharacter(shirtTex, pantsColor = 0x2f435a) {
+  const group = new THREE.Group();
+  const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.9 });
+  const skinMat = mat(textures.skin), shirtMat = mat(shirtTex);
+  const legGeo = new THREE.BoxGeometry(0.28, 0.72, 0.28);
+  const leftLeg = new THREE.Mesh(legGeo, pantsMat); leftLeg.position.set(-0.16, 0.36, 0); leftLeg.castShadow = true;
+  const rightLeg = new THREE.Mesh(legGeo, pantsMat); rightLeg.position.set(0.16, 0.36, 0); rightLeg.castShadow = true;
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.74, 0.32), shirtMat); torso.position.set(0, 1.09, 0); torso.castShadow = true;
+  const armGeo = new THREE.BoxGeometry(0.24, 0.68, 0.24);
+  const leftArm = new THREE.Mesh(armGeo, shirtMat); leftArm.position.set(-0.44, 1.1, 0); leftArm.castShadow = true;
+  const rightArm = new THREE.Mesh(armGeo, shirtMat); rightArm.position.set(0.44, 1.1, 0); rightArm.castShadow = true;
+
+  const armWound = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.26), new THREE.MeshBasicMaterial({ color: 0xcc1414 }));
+  armWound.position.set(0, -0.18, 0); armWound.visible = false; rightArm.add(armWound);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skinMat); head.position.set(0, 1.72, 0); head.castShadow = true;
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), eyeMat); eyeL.position.set(-0.11, 1.74, -0.25);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.11;
+  group.add(leftLeg, rightLeg, torso, leftArm, rightArm, head, eyeL, eyeR);
+  return { group, parts: { leftLeg, rightLeg, leftArm, rightArm, head, armWound } };
+}
+
+// ==========================================
+// КРОВЬ
+// ==========================================
+function spawnBloodDrop(x, y, z) {
+  if (!scene) return;
+  const drop = new THREE.Mesh(bloodDropGeo, bloodMat);
+  drop.position.set(x + (Math.random()-0.5)*0.12, y, z + (Math.random()-0.5)*0.12);
+  scene.add(drop);
+  bloodDrops.push({ mesh: drop, vy: 0 });
+}
+
+function addOrGrowPuddle(x, z, amount = 0.28) {
+  if (!scene) return;
+  for (const p of bloodPuddles) {
+    if (Math.hypot(p.x - x, p.z - z) < 0.85) {
+      p.radius = Math.min(1.65, p.radius + amount * 0.25);
+      p.mesh.scale.set(p.radius, 1, p.radius);
+      return;
+    }
+  }
+  if (bloodPuddles.length >= 65) scene.remove(bloodPuddles.shift().mesh);
+  const mesh = new THREE.Mesh(puddleGeo, new THREE.MeshBasicMaterial({ color: 0x8f0909, transparent: true, opacity: 0.88 }));
+  const r = 0.25 + amount * 0.2;
+  mesh.position.set(x, 0.03, z); mesh.scale.set(r, 1, r); scene.add(mesh);
+  bloodPuddles.push({ mesh, x, z, radius: r });
+}
+
+function updateBloodEffects(delta) {
+  for (let i = bloodDrops.length - 1; i >= 0; i--) {
+    const d = bloodDrops[i];
+    d.vy -= delta * 9.8; d.mesh.position.y += d.vy * delta;
+    if (d.mesh.position.y <= 0.04) {
+      addOrGrowPuddle(d.mesh.position.x, d.mesh.position.z, 0.22);
+      scene.remove(d.mesh); bloodDrops.splice(i, 1);
+    }
+  }
+}
+
+// ==========================================
+// НОСИЛКИ И ОХРАННИКИ
+// ==========================================
+function createStretcherTeam() {
+  const group = new THREE.Group();
+  const g1 = createMinecraftCharacter(textures.guardShirt, 0x162238);
+  const g2 = createMinecraftCharacter(textures.guardShirt, 0x162238);
+  [g1, g2].forEach(g => {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.56), new THREE.MeshStandardMaterial({ color: 0x162238 }));
+    cap.position.set(0, 2.02, 0); g.group.add(cap);
+  });
+  g1.group.position.set(0, 0, -1.65); g2.group.position.set(0, 0, 1.65);
+
+  const stretcher = new THREE.Group();
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x6e4a2a });
+  const clothMat = new THREE.MeshStandardMaterial({ color: 0xe6ecee });
+  const poleL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 3.2), poleMat); poleL.position.set(-0.45, 0.78, 0);
+  const poleR = poleL.clone(); poleR.position.x = 0.45;
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 2.1), clothMat); cloth.position.set(0, 0.8, 0);
+  stretcher.add(poleL, poleR, cloth);
+
+  const body = createMinecraftCharacter(state.mapType === 'army' ? textures.armyShirt : textures.prisonShirt);
+  body.group.rotation.x = -Math.PI / 2; body.group.position.set(0, 0.96, 0.95); body.group.visible = false;
+
+  group.add(g1.group, g2.group, stretcher, body.group);
+  const standby = new THREE.Vector3(24.5, 0, -6.5);
+  group.position.copy(standby); scene.add(group);
+  stretcherRig = { group, g1, g2, stretcher, body: body.group, standby };
+}
+
+function triggerUnconscious() {
+  if (state.unconscious) return;
+  closeAllModals(); exitPointerLock();
+  state.unconscious = true; state.rescueTimer = 15; state.idleSeconds = 0;
+  if (stretcherRig) {
+    stretcherRig.group.position.set(player.position.x, 0, player.position.z);
+    stretcherRig.body.visible = true;
+  }
+  if (fpArmGroup) fpArmGroup.visible = false;
+  document.getElementById('rescueBanner').style.display = 'block';
+  document.getElementById('rescueSeconds').textContent = '15';
+  playSound('whistle');
+}
+
+function updateRescueStretcher(delta, elapsed) {
+  if (!stretcherRig) return;
+  if (state.unconscious) {
+    state.rescueTimer = Math.max(0, state.rescueTimer - delta);
+    document.getElementById('rescueSeconds').textContent = Math.ceil(state.rescueTimer);
+
+    const medInside = new THREE.Vector3(28, 0, -13), medDoor = new THREE.Vector3(28, 0, -6.5);
+    const dest = stretcherRig.group.position.distanceTo(medDoor) > 2.2 && stretcherRig.group.position.z > -8 ? medDoor : medInside;
+    const dir = new THREE.Vector3().subVectors(dest, stretcherRig.group.position); dir.y = 0;
+
+    if (dir.length() > 0.6) {
+      dir.normalize();
+      stretcherRig.group.position.addScaledVector(dir, delta * 5.5);
+      stretcherRig.group.lookAt(dest.x, 0, dest.z); stretcherRig.group.rotation.y += Math.PI;
+      animateLimbs(stretcherRig.g1.parts, elapsed * 8); animateLimbs(stretcherRig.g2.parts, elapsed * 8);
+    } else {
+      animateLimbs(stretcherRig.g1.parts, 0, true); animateLimbs(stretcherRig.g2.parts, 0, true);
+    }
+
+    player.position.copy(stretcherRig.group.position);
+    camera.position.copy(stretcherRig.group.position).add(new THREE.Vector3(4.2, 3.3, 4.2));
+    camera.lookAt(stretcherRig.group.position.x, 1.0, stretcherRig.group.position.z);
+
+    if (state.rescueTimer <= 0) {
+      state.unconscious = false; state.hp = 100; state.woundLevel = 0;
+      state.hunger = Math.max(55, state.hunger); state.thirst = Math.max(55, state.thirst);
+      stretcherRig.body.visible = false; if (fpArmGroup) fpArmGroup.visible = true;
+      document.getElementById('rescueBanner').style.display = 'none';
+      player.position.set(28, 0, -10);
+      playSound('mail');
+      showMessage('🏥 Врачи выходили тебя! Можешь снова работать.');
+      updateHUD();
+    }
+  } else {
+    const dir = new THREE.Vector3().subVectors(stretcherRig.standby, stretcherRig.group.position); dir.y = 0;
+    if (dir.length() > 0.5) {
+      dir.normalize(); stretcherRig.group.position.addScaledVector(dir, delta * 4.0);
+      stretcherRig.group.lookAt(stretcherRig.standby.x, 0, stretcherRig.standby.z); stretcherRig.group.rotation.y += Math.PI;
+      animateLimbs(stretcherRig.g1.parts, elapsed * 6); animateLimbs(stretcherRig.g2.parts, elapsed * 6);
+    } else {
+      stretcherRig.group.rotation.y = 0;
+      animateLimbs(stretcherRig.g1.parts, 0, true); animateLimbs(stretcherRig.g2.parts, 0, true);
+    }
+  }
+}
+
+// ==========================================
+// МИР
+// ==========================================
+const MAX_VISIBLE_PILE = 1600;
+
+function buildWorld(type) {
+  colliders = []; interactables = []; dogs = []; tablePotatoMeshes = []; streetLights = [];
+  bloodDrops = []; bloodPuddles = [];
+
+  const groundTex = type === 'army' ? textures.sand : textures.grass;
+  groundTex.repeat.set(64, 64); groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+  const fenceMat = mat(type === 'army' ? textures.camo : textures.stone);
+  addBlock(0, 3.5, -52, 106, 7, 2, fenceMat);
+  addBlock(0, 3.5, 52, 106, 7, 2, fenceMat);
+  addBlock(-52, 3.5, 0, 2, 7, 106, fenceMat);
+  addBlock(52, 3.5, 0, 2, 7, 106, fenceMat);
+
+  [[-47,-47],[47,-47],[-47,47],[47,47]].forEach(([cx, cz]) => {
+    addBlock(cx, 5, cz, 5, 10, 5, mat(textures.log));
+    addBlock(cx, 10.3, cz, 6.8, 0.7, 6.8, mat(textures.wood));
+    addBlock(cx, 13.4, cz, 6.8, 0.7, 6.8, mat(textures.wood));
+  });
+
+  buildPotatoPile(-16, 6);
+  buildCoopWorkstation(2, 6);
+
+  stationVisualMesh = addBlock(9, 1.1, 6, 2.2, 2.2, 2.2, mat(textures.machine), true);
+  stationVisualMesh.visible = state.upgrades.station > 0;
+  interactables.push({
+    type: 'station', pos: new THREE.Vector3(9, 1, 6), radius: 4.0,
+    getLabel: () => state.upgrades.station > 0 ? `[E] Забрать из станции авточистки (${state.stationStored} шт.)` : ''
+  });
+
+  buildShopStall(18, 6);
+  buildPostOffice(-28, -14);
+  buildMedbay(28, -14);
+  createStretcherTeam();
+
+  addBlock(6, 0.7, 11, 1.9, 1.4, 1.9, mat(textures.wood));
+  addBlock(6, 1.6, 11, 2.2, 0.5, 2.2, mat(textures.bedRed));
+
+  [[-8, 0], [10, 0], [-20, -10], [20, -10], [0, -14]].forEach(([lx, lz]) => {
+    addBlock(lx, 2.2, lz, 0.35, 4.4, 0.35, mat(textures.log));
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.65), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+    bulb.position.set(lx, 4.6, lz); scene.add(bulb);
+    const pLight = new THREE.PointLight(0xffca6b, 0, 22); pLight.position.set(lx, 4.3, lz); scene.add(pLight);
+    streetLights.push({ bulb, light: pLight });
+  });
+
+  if (type === 'prison') {
+    buildPrisonBuilding(0, -28);
+    addBlock(-7, 0.02, 6, 20, 0.05, 4.5, mat(textures.floor), false);
+    addBlock(0, 0.02, -8, 4.5, 0.05, 28, mat(textures.floor), false);
+    addBlock(-14, 0.02, -14, 24, 0.05, 3.5, mat(textures.floor), false);
+    addBlock(14, 0.02, -14, 24, 0.05, 3.5, mat(textures.floor), false);
+  } else {
+    buildArmyBarracks(-13, -28);
+    buildArmyBrig(14, -28);
+    buildArmyTruck(28, 18);
+    addBlock(0, 0.02, 6, 36, 0.05, 5, mat(textures.floor), false);
+    addBlock(-13, 0.02, -8, 4.5, 0.05, 28, mat(textures.floor), false);
+    addBlock(14, 0.02, -8, 4.5, 0.05, 28, mat(textures.floor), false);
+    addBlock(0, 0.02, -14, 48, 0.05, 3.5, mat(textures.floor), false);
+  }
+
+  for (let i = 0; i < 24; i++) {
+    const x = (Math.random() - 0.5) * 90, z = (Math.random() - 0.5) * 90;
+    if (Math.abs(x) < 35 && z > -40 && z < 20) continue;
+    addBlock(x, 1.7, z, 0.9, 3.4, 0.9, mat(textures.log));
+    addBlock(x, 4.2, z, 3.2, 2.4, 3.2, mat(textures.leaves));
+    addBlock(x, 5.7, z, 1.8, 1.2, 1.8, mat(textures.leaves));
+  }
+
+  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+  for (let i = 0; i < 18; i++) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(8 + Math.random()*7, 1.4, 5 + Math.random()*5), cloudMat);
+    c.position.set((Math.random()-0.5)*140, 35 + Math.random()*7, (Math.random()-0.5)*140);
+    scene.add(c);
+  }
+
+  sunMesh = new THREE.Mesh(new THREE.BoxGeometry(6, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffe47a }));
+  moonMesh = new THREE.Mesh(new THREE.BoxGeometry(4.5, 4.5, 4.5), new THREE.MeshBasicMaterial({ color: 0xd9e8ff }));
+  scene.add(sunMesh, moonMesh);
+
+  const starGeo = new THREE.BufferGeometry(), starPos = [];
+  for (let i = 0; i < 400; i++) starPos.push((Math.random()-0.5)*220, 40 + Math.random()*60, (Math.random()-0.5)*220);
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+  starsPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, transparent: true, opacity: 0 }));
+  scene.add(starsPoints);
+}
+
+function buildPotatoPile(px, pz) {
+  pileBasePos.set(px, 0, pz);
+  addBlock(px, 0.35, pz - 4.8, 10.0, 0.7, 0.45, mat(textures.wood));
+  addBlock(px, 0.35, pz + 4.8, 10.0, 0.7, 0.45, mat(textures.wood));
+  addBlock(px - 4.8, 0.35, pz, 0.45, 0.7, 10.0, mat(textures.wood));
+  addBlock(px + 4.8, 0.35, pz, 0.45, 0.7, 10.0, mat(textures.wood));
+
+  pileCoreMesh = new THREE.Mesh(new THREE.ConeGeometry(4.2, 3.0, 10), mat(textures.potato, { color: 0x996d32 }));
+  pileCoreMesh.position.set(px, 1.4, pz); pileCoreMesh.receiveShadow = true; scene.add(pileCoreMesh);
+
+  pileInstanced = new THREE.InstancedMesh(createPotatoGeometry(1.0), mat(textures.potato), MAX_VISIBLE_PILE);
+  pileInstanced.castShadow = true; pileInstanced.receiveShadow = true; scene.add(pileInstanced);
+  populatePileLayer();
+
+  colliders.push({ minX: px - 2.3, maxX: px + 2.3, minY: 0, maxY: 2.5, minZ: pz - 2.3, maxZ: pz + 2.3 });
+  interactables.push({
+    type: 'pile', pos: new THREE.Vector3(px, 1, pz), radius: 6.5,
+    getLabel: () => `[E] Взять картошку под прицелом (В куче: ${state.pileRemaining.toLocaleString('ru-RU')})`
+  });
+}
+
+function populatePileLayer() {
+  pileData = [];
+  const count = Math.min(MAX_VISIBLE_PILE, state.pileRemaining);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  for (let i = 0; i < MAX_VISIBLE_PILE; i++) {
+    if (i < count) {
+      const t = i / count, h = t * 3.1, maxR = Math.max(0.35, (1 - t * 0.85) * 4.1);
+      const angle = Math.random() * Math.PI * 2, rad = Math.sqrt(Math.random()) * maxR;
+      const variety = randomPotatoVariety();
+      const s = variety === 'giant' ? 1.4 : (0.9 + Math.random() * 0.3);
+      const x = pileBasePos.x + Math.cos(angle) * rad, y = 0.35 + h, z = pileBasePos.z + Math.sin(angle) * rad;
+      const rx = Math.random() * 3, ry = Math.random() * 3, rz = Math.random() * 3;
+      pileData.push({ x, y, z, rx, ry, rz, s, variety, active: true });
+      dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, rz); dummy.scale.set(s, s, s); dummy.updateMatrix();
+      pileInstanced.setMatrixAt(i, dummy.matrix);
+      col.setHex(POTATO_TYPES[variety].hex);
+      pileInstanced.setColorAt(i, col);
+    } else {
+      pileData.push({ active: false });
+      dummy.scale.set(0, 0, 0); dummy.updateMatrix(); pileInstanced.setMatrixAt(i, dummy.matrix);
+    }
+  }
+  pileInstanced.instanceMatrix.needsUpdate = true;
+  if (pileInstanced.instanceColor) pileInstanced.instanceColor.needsUpdate = true;
+  updatePileCoreSize();
+}
+
+function removePotatoInstance(index) {
+  if (index < 0 || index >= pileData.length || !pileData[index].active) return;
+  pileData[index].active = false;
+  const dummy = new THREE.Object3D(); dummy.scale.set(0, 0, 0); dummy.updateMatrix();
+  pileInstanced.setMatrixAt(index, dummy.matrix); pileInstanced.instanceMatrix.needsUpdate = true;
+  state.pileRemaining = Math.max(0, state.pileRemaining - 1);
+  updatePileCoreSize();
+  if (pileData.filter(d => d.active).length === 0 && state.pileRemaining > 0) populatePileLayer();
+}
+
+function updatePileCoreSize() {
+  if (!pileCoreMesh) return;
+  if (state.pileRemaining <= 40) pileCoreMesh.visible = false;
+  else {
+    pileCoreMesh.visible = true;
+    const ratio = Math.max(0.25, Math.min(1, state.pileRemaining / Math.min(state.goal, 2500)));
+    pileCoreMesh.scale.set(ratio, ratio, ratio); pileCoreMesh.position.y = 1.4 * ratio;
+  }
+}
+
+function pickSpecificPotatoFromPile() {
+  if (state.pileRemaining <= 0) { showMessage('Куча пуста!'); return null; }
+  raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+  const hits = raycaster.intersectObject(pileInstanced, false);
+  let idx = -1;
+  for (const h of hits) if (h.instanceId !== undefined && pileData[h.instanceId]?.active) { idx = h.instanceId; break; }
+  if (idx === -1) {
+    let bestD = Infinity;
+    for (let i = 0; i < pileData.length; i++) {
+      const d = pileData[i]; if (!d.active) continue;
+      const dist = Math.hypot(d.x - player.position.x, d.z - player.position.z);
+      if (dist < bestD) { bestD = dist; idx = i; }
+    }
+  }
+  if (idx === -1) return null;
+  const variety = pileData[idx].variety;
+  removePotatoInstance(idx);
+  return variety;
+}
+
+function removeRandomPotatoFromPile() {
+  if (state.pileRemaining <= 0) return null;
+  let active = [];
+  for (let i = 0; i < pileData.length; i++) if (pileData[i].active) active.push(i);
+  if (active.length === 0) {
+    populatePileLayer();
+    for (let i = 0; i < pileData.length; i++) if (pileData[i].active) active.push(i);
+    if (active.length === 0) return null;
+  }
+  const idx = active[Math.floor(Math.random() * active.length)];
+  const variety = pileData[idx].variety;
+  removePotatoInstance(idx);
+  return variety;
+}
+
+function buildCoopWorkstation(wx, wz) {
+  addBlock(wx, 0.55, wz, 7.6, 1.1, 3.0, mat(textures.wood));
+  addBlock(wx, 1.15, wz, 7.9, 0.14, 3.3, mat(textures.dirt));
+  [[wx-2, wz+2.2],[wx+2, wz+2.2],[wx-2, wz-2.2],[wx+2, wz-2.2]].forEach(([sx, sz]) => {
+    addBlock(sx, 0.35, sz, 0.9, 0.7, 0.9, mat(textures.log));
+    addBlock(sx, 1.4, wz + (sz > wz ? 0.8 : -0.8), 0.5, 0.45, 0.5, mat(textures.stone), false);
+  });
+  for (let i = 0; i < 10; i++) {
+    const p = createPotatoMesh('normal', 0.8);
+    p.position.set(wx - 1.5 + (i % 5) * 0.75, 1.4, wz - 0.3 + Math.floor(i / 5) * 0.6);
+    p.visible = false; scene.add(p); tablePotatoMeshes.push(p);
+  }
+  interactables.push({
+    type: 'workstation', pos: new THREE.Vector3(wx, 1, wz), radius: 5.5,
+    getLabel: () => {
+      const total = state.heldPotatoes.length + state.tablePotatoes.length;
+      return total > 0 ? `[E] Сесть чистить картошку (${total} шт.)` : 'Принеси картошку из кучи!';
+    }
+  });
+}
+
+function buildPostOffice(px, pz) {
+  const w = 12, d = 10, h = 5, wallMat = mat(textures.brick);
+  addBlock(px, 0.05, pz, w, 0.1, d, mat(textures.floor), false);
+  addBlock(px, h, pz, w + 0.6, 0.6, d + 0.6, mat(textures.wood), false);
+  addBlock(px, h/2, pz - d/2, w, h, 1, wallMat);
+  addBlock(px - w/2, h/2, pz, 1, h, d, wallMat);
+  addBlock(px + w/2, h/2, pz, 1, h, d, wallMat);
+  addBlock(px - 3.8, h/2, pz + d/2, 4.4, h, 1, wallMat);
+  addBlock(px + 3.8, h/2, pz + d/2, 4.4, h, 1, wallMat);
+  addBlock(px, h - 1, pz + d/2, 3.2, 2, 1, wallMat, false);
+  addBlock(px, 3.8, pz + d/2 + 0.6, 2.2, 1.1, 0.3, mat(textures.mail), false);
+  addBlock(px, 0.6, pz - 2.2, 6, 1.2, 1.8, mat(textures.wood));
+  addBlock(px - 1.5, 1.55, pz - 2.2, 1.1, 0.7, 1.1, mat(textures.mail), false);
+  const l = new THREE.PointLight(0xffe1b0, 2, 18); l.position.set(px, 4.2, pz); scene.add(l);
+  interactables.push({ type: 'mail', pos: new THREE.Vector3(px, 1, pz - 1), radius: 4.5, getLabel: () => '[E] Отделение Почты' });
+}
+
+function buildMedbay(mx, mz) {
+  const w = 12, d = 10, h = 5, wallMat = mat(textures.medWall);
+  addBlock(mx, 0.05, mz, w, 0.1, d, mat(textures.floor), false);
+  addBlock(mx, h, mz, w + 0.6, 0.6, d + 0.6, wallMat, false);
+  addBlock(mx, h/2, mz - d/2, w, h, 1, wallMat);
+  addBlock(mx - w/2, h/2, mz, 1, h, d, wallMat);
+  addBlock(mx + w/2, h/2, mz, 1, h, d, wallMat);
+  addBlock(mx - 3.8, h/2, mz + d/2, 4.4, h, 1, wallMat);
+  addBlock(mx + 3.8, h/2, mz + d/2, 4.4, h, 1, wallMat);
+  addBlock(mx, h - 1, mz + d/2, 3.2, 2, 1, wallMat, false);
+  addBlock(mx - 3.2, 0.45, mz - 2.5, 2.2, 0.7, 3.4, mat(textures.bedRed));
+  addBlock(mx + 3.2, 0.45, mz - 2.5, 2.2, 0.7, 3.4, mat(textures.bedRed));
+  addBlock(mx, 1.5, mz - 4.1, 1.4, 1.4, 0.5, mat(textures.medWall), false);
+  const l = new THREE.PointLight(0xe6f7ff, 2.5, 18); l.position.set(mx, 4.2, mz); scene.add(l);
+  interactables.push({ type: 'medbay', pos: new THREE.Vector3(mx, 1, mz - 1), radius: 5.0, getLabel: () => '[E] Лечиться в Медпункте' });
+}
+
+function buildPrisonBuilding(bx, bz) {
+  const w = 28, d = 16, h = 6.2, wallMat = mat(textures.stone);
+  const barMat = mat(textures.bars, { transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+  addBlock(bx, 0.05, bz, w, 0.1, d, mat(textures.floor), false);
+  addBlock(bx, h, bz, w + 0.6, 0.6, d + 0.6, wallMat, false);
+  addBlock(bx, h/2, bz - d/2, w, h, 1, wallMat);
+  addBlock(bx - w/2, h/2, bz, 1, h, d, wallMat);
+  addBlock(bx + w/2, h/2, bz, 1, h, d, wallMat);
+  addBlock(bx - 8.2, h/2, bz + d/2, 11.6, h, 1, wallMat);
+  addBlock(bx + 8.2, h/2, bz + d/2, 11.6, h, 1, wallMat);
+  addBlock(bx, h - 1, bz + d/2, 4.8, 2, 1, wallMat, false);
+  [bx - 8.5, bx + 8.5].forEach(cx => {
+    addBlock(cx, h/2, bz - 0.8, 8.5, h, 0.45, barMat);
+    addBlock(cx, 0.45, bz - 5, 2.3, 0.7, 3.6, mat(textures.bedRed));
+    addBlock(cx + 3.2, 0.5, bz - 5, 1.2, 1.0, 1.2, mat(textures.wood));
+    interactables.push({ type: 'bed', pos: new THREE.Vector3(cx, 0.8, bz - 5), radius: 3.6, getLabel: () => '[E] Лечь спать на койку' });
+  });
+  const pLight = new THREE.PointLight(0xffdca8, 2.8, 30); pLight.position.set(bx, 5, bz); scene.add(pLight);
+}
+
+function buildArmyBarracks(bx, bz) {
+  const w = 20, d = 14, h = 5.6, wallMat = mat(textures.camo);
+  addBlock(bx, 0.05, bz, w, 0.1, d, mat(textures.floor), false);
+  addBlock(bx, h, bz, w + 0.5, 0.6, d + 0.5, wallMat, false);
+  addBlock(bx, h/2, bz - d/2, w, h, 1, wallMat);
+  addBlock(bx - w/2, h/2, bz, 1, h, d, wallMat);
+  addBlock(bx + w/2, h/2, bz, 1, h, d, wallMat);
+  addBlock(bx - 6, h/2, bz + d/2, 8, h, 1, wallMat);
+  addBlock(bx + 6, h/2, bz + d/2, 8, h, 1, wallMat);
+  addBlock(bx, h - 1, bz + d/2, 4, 2, 1, wallMat, false);
+  [-5, 5].forEach(offset => {
+    addBlock(bx + offset, 0.45, bz - 3.8, 2.2, 0.7, 3.6, mat(textures.bedRed));
+    interactables.push({ type: 'bed', pos: new THREE.Vector3(bx + offset, 0.8, bz - 3.8), radius: 3.6, getLabel: () => '[E] Спать в казарме' });
+  });
+  const l = new THREE.PointLight(0xffe7b8, 2.3, 24); l.position.set(bx, 4.5, bz); scene.add(l);
+}
+
+function buildArmyBrig(bx, bz) {
+  const w = 15, d = 12, h = 5.5, wallMat = mat(textures.stone);
+  const barMat = mat(textures.bars, { transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+  addBlock(bx, 0.05, bz, w, 0.1, d, mat(textures.floor), false);
+  addBlock(bx, h, bz, w + 0.4, 0.6, d + 0.4, wallMat, false);
+  addBlock(bx, h/2, bz - d/2, w, h, 1, wallMat);
+  addBlock(bx - w/2, h/2, bz, 1, h, d, wallMat);
+  addBlock(bx + w/2, h/2, bz, 1, h, d, wallMat);
+  addBlock(bx - 4.7, h/2, bz + d/2, 5.6, h, 1, wallMat);
+  addBlock(bx + 4.7, h/2, bz + d/2, 5.6, h, 1, wallMat);
+  addBlock(bx, h - 1, bz + d/2, 4, 2, 1, wallMat, false);
+  addBlock(bx - 1.5, h/2, bz - 1, 7.5, h, 0.4, barMat);
+  addBlock(bx, 0.45, bz - 3.8, 2.2, 0.7, 3.4, mat(textures.bedRed));
+  interactables.push({ type: 'bed', pos: new THREE.Vector3(bx, 0.8, bz - 3.8), radius: 3.6, getLabel: () => '[E] Спать на губе' });
+  const l = new THREE.PointLight(0xffb5a3, 2.2, 20); l.position.set(bx, 4.5, bz); scene.add(l);
+}
+
+function buildArmyTruck(tx, tz) {
+  addBlock(tx, 1.3, tz, 4.2, 2.2, 8.5, mat(textures.camo));
+  addBlock(tx, 2.7, tz + 1.2, 4.0, 1.5, 5.2, mat(textures.leaves));
+  const wMat = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.9 });
+  [[-2.2, tz-2.6],[2.2, tz-2.6],[-2.2, tz+2.6],[2.2, tz+2.6]].forEach(([wx, wz]) => addBlock(wx, 0.7, wz, 0.6, 1.4, 1.4, wMat, false));
+}
+
+function buildShopStall(sx, sz) {
+  addBlock(sx, 0.6, sz, 4.6, 1.2, 2.4, mat(textures.wood));
+  addBlock(sx - 2.1, 2.2, sz - 0.9, 0.3, 3.2, 0.3, mat(textures.log));
+  addBlock(sx + 2.1, 2.2, sz - 0.9, 0.3, 3.2, 0.3, mat(textures.log));
+  addBlock(sx, 3.9, sz, 5.2, 0.4, 3.0, mat(textures.bedRed));
+  interactables.push({ type: 'shop', pos: new THREE.Vector3(sx, 1, sz), radius: 4.5, getLabel: () => '[E] Магазин улучшений' });
+}
+
+// ==========================================
+// СОБАЧКИ И ОХРАННИК
+// ==========================================
+function spawnHelperDog() {
+  const group = new THREE.Group();
+  const furMat = new THREE.MeshStandardMaterial({ color: Math.random() > 0.5 ? 0xd9c2a3 : 0xa37245, roughness: 0.9 });
+  const noseMat = new THREE.MeshStandardMaterial({ color: 0x1f1f1f });
+  const collarMat = new THREE.MeshStandardMaterial({ color: 0xd93829 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.95), furMat); body.position.y = 0.45; body.castShadow = true;
+  const headGroup = new THREE.Group(); headGroup.position.set(0, 0.66, -0.58);
+  const skull = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.4), furMat);
+  const upperSnout = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.28), furMat); upperSnout.position.set(0, -0.02, -0.28);
+  const noseTip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.06), noseMat); noseTip.position.set(0, 0.01, -0.42);
+  const lowerJaw = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.25), furMat); lowerJaw.position.set(0, -0.16, -0.25);
+
+  const carriedPotato = createPotatoMesh('normal', 0.62);
+  carriedPotato.position.set(0, -0.1, -0.32); carriedPotato.visible = false;
+  headGroup.add(skull, upperSnout, noseTip, lowerJaw, carriedPotato);
+
+  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.16), collarMat); collar.position.set(0, 0.55, -0.4);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.45), furMat); tail.position.set(0, 0.58, 0.62); tail.rotation.x = 0.4;
+  group.add(body, headGroup, collar, tail);
+  group.position.set(5 + Math.random()*3, 0, 10 + Math.random()*2); scene.add(group);
+
+  dogs.push({ group, tail, lowerJaw, carriedPotato, phase: 'toPile', wait: Math.random(), carriedVariety: 'normal' });
+  playSound('bark');
+}
+
+function updateDogs(delta, elapsed) {
+  const pileSpot = new THREE.Vector3(-12, 0, 6), tableSpot = new THREE.Vector3(2, 0, 8.2);
+  dogs.forEach((d, idx) => {
+    d.tail.rotation.y = Math.sin(elapsed * 12 + idx) * 0.45;
+    if (d.wait > 0) { d.wait -= delta; return; }
+    const target = d.phase === 'toPile' ? pileSpot : tableSpot;
+    const dir = new THREE.Vector3().subVectors(target, d.group.position); dir.y = 0;
+    if (dir.length() < 1.15) {
+      if (d.phase === 'toPile') {
+        const v = removeRandomPotatoFromPile();
+        if (!v) { d.wait = 1.5; return; }
+        d.carriedVariety = v; d.carriedPotato.material.color.setHex(POTATO_TYPES[v].hex);
+        d.carriedPotato.visible = true; d.lowerJaw.rotation.x = 0.35;
+        d.phase = 'toTable'; d.wait = 0.4;
+      } else {
+        d.carriedPotato.visible = false; d.lowerJaw.rotation.x = 0;
+        if (state.tablePotatoes.length < 15) { state.tablePotatoes.push(d.carriedVariety); updateTableVisuals(); }
+        d.phase = 'toPile'; d.wait = 0.7; updateHUD();
+      }
+    } else {
+      dir.normalize(); d.group.position.addScaledVector(dir, delta * 5.6);
+      d.group.lookAt(target.x, 0, target.z); d.group.rotation.y += Math.PI;
+    }
+  });
+}
+
+function createGuard() {
+  const char = createMinecraftCharacter(textures.guardShirt, 0x162238);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.56), new THREE.MeshStandardMaterial({ color: 0x162238 }));
+  cap.position.set(0, 2.02, 0); char.group.add(cap);
+  char.group.position.set(12, 0, -10); scene.add(char.group);
+  guardNPC = char;
+  guardState = 'patrol';
+}
+
+function updateGuard(delta, elapsed) {
+  if (!guardNPC || state.unconscious) return;
+  const patrolSpot = new THREE.Vector3(10, 0, -10);
+  const isNight = state.timeOfDay >= 0.78;
+  if ((state.idleSeconds >= 20 || (isNight && state.nightTimer <= 0)) && !state.sleeping && !state.modalOpen) guardState = 'chase';
+
+  const target = guardState === 'chase' ? player.position : patrolSpot;
+  const dir = new THREE.Vector3().subVectors(target, guardNPC.group.position); dir.y = 0;
+  if (guardState === 'chase') {
+    if (dir.length() < 2.2) {
+      playSound('whistle');
+      const fine = Math.min(100, state.money);
+      state.money -= fine; state.idleSeconds = 0; guardState = 'patrol';
+      if (isNight && state.nightTimer <= 0) {
+        state.heldPotatoes = []; if (heldPotatoMesh) heldPotatoMesh.visible = false;
+        triggerSleep(true, `👮 Отбой! Охранник забрал ${fine} ₽ и картошку, отправив спать!`);
+      } else {
+        showMessage(fine > 0 ? `👮 Охранник оштрафовал за безделье: -${fine} ₽!` : '👮 Охранник предупредил: иди работать!');
+      }
+      updateHUD();
+    } else {
+      dir.normalize(); guardNPC.group.position.addScaledVector(dir, delta * 9.2);
+      guardNPC.group.lookAt(target.x, 0, target.z); guardNPC.group.rotation.y += Math.PI;
+      animateLimbs(guardNPC.parts, elapsed * 11);
+    }
+  } else if (dir.length() > 1) {
+    dir.normalize(); guardNPC.group.position.addScaledVector(dir, delta * 4.2);
+    guardNPC.group.lookAt(target.x, 0, target.z); guardNPC.group.rotation.y += Math.PI;
+    animateLimbs(guardNPC.parts, elapsed * 5);
+  } else animateLimbs(guardNPC.parts, 0, true);
+}
+
+function animateLimbs(parts, phase, reset = false) {
+  if (!parts || !parts.leftLeg) return;
+  const swing = reset ? 0 : Math.sin(phase) * 0.6;
+  parts.leftLeg.rotation.x = swing; parts.rightLeg.rotation.x = -swing;
+  parts.leftArm.rotation.x = -swing * 0.8; parts.rightArm.rotation.x = swing * 0.8;
+}
+
+// ==========================================
+// КОЛЛИЗИИ И ВЗАИМОДЕЙСТВИЯ
+// ==========================================
+function canMoveTo(nx, nz) {
+  const r = 0.42;
+  for (const c of colliders) {
+    if (nx + r > c.minX && nx - r < c.maxX && nz + r > c.minZ && nz - r < c.maxZ && c.minY < 2.0 && c.maxY > 0.2) return false;
+  }
+  return nx > -50 && nx < 50 && nz > -50 && nz < 50;
+}
+
+function getNearestInteractable() {
+  let best = null, bestDist = Infinity;
+  for (const item of interactables) {
+    if (item.type === 'station' && state.upgrades.station === 0) continue;
+    const d = player.position.distanceTo(item.pos);
+    if (d < item.radius && d < bestDist) { bestDist = d; best = item; }
+  }
+  return best;
+}
+
+function interact() {
+  if (!state.started || state.modalOpen || state.sleeping || state.unconscious) return;
+  const target = getNearestInteractable();
+  if (!target) { showMessage('Подойди ближе к куче, столу, станции, медпункту, почте или кровати.'); return; }
+
+  if (target.type === 'pile') {
+    if (state.heldPotatoes.length >= state.maxHeld) { showMessage(`Руки полны (${state.heldPotatoes.length}/${state.maxHeld})! Неси на стол!`); return; }
+    const v = pickSpecificPotatoFromPile(); if (!v) return;
+    state.heldPotatoes.push(v); state.idleSeconds = 0; guardState = 'patrol';
+    if (heldPotatoMesh) { heldPotatoMesh.material.color.setHex(POTATO_TYPES[v].hex); heldPotatoMesh.visible = true; }
+    playSound('pickup');
+    showMessage(`Взял: ${POTATO_TYPES[v].name} (${state.heldPotatoes.length}/${state.maxHeld})`);
+    updateHUD();
+  } else if (target.type === 'workstation') {
+    if (state.heldPotatoes.length + state.tablePotatoes.length <= 0) { showMessage('Нет картошки! Набери её в куче.'); return; }
+    state.idleSeconds = 0; guardState = 'patrol'; openPeelMiniGame();
+  } else if (target.type === 'station') collectFromStation();
+  else if (target.type === 'bed') triggerSleep(false);
+  else if (target.type === 'mail') openMailModal();
+  else if (target.type === 'shop') openShopModal();
+  else if (target.type === 'medbay') healInMedbay();
+}
+
+function collectFromStation() {
+  if (state.stationStored <= 0) { showMessage('Станция ещё чистит... Подожди немного!'); return; }
+  const qty = state.stationStored, earned = qty * 18;
+  state.cleaned += qty; state.money += earned; state.stationStored = 0; state.idleSeconds = 0;
+  playSound('coin'); checkWinCondition(); broadcastProgress();
+  showMessage(`🏭 Забрал из станции: +${qty} очищенной картошки и +${earned} ₽!`);
+  updateHUD(); persistSave();
+}
+
+function healInMedbay() {
+  if (state.hp >= 100 && state.woundLevel === 0) { showMessage('🏥 Ты полностью здоров!'); return; }
+  state.hp = 100; state.woundLevel = 0; playSound('mail');
+  showMessage('🏥 Врач в Медпункте вылечил руку! Кровь остановлена!');
+  updateHUD();
+}
+
+function updateTableVisuals() {
+  tablePotatoMeshes.forEach((m, i) => {
+    if (i < state.tablePotatoes.length) { m.visible = true; m.material.color.setHex(POTATO_TYPES[state.tablePotatoes[i]].hex); }
+    else m.visible = false;
+  });
+}
+
+function triggerSleep(punished = false, customMsg = '') {
+  state.sleeping = true; state.idleSeconds = 0; exitPointerLock();
+  const fade = document.getElementById('sleepFade');
+  document.getElementById('sleepTitle').textContent = punished ? '🚨 Отправка в кровать!' : '💤 Сладких снов...';
+  document.getElementById('sleepSub').textContent = punished ? customMsg : 'Наступает новый день! Проверь почту!';
+  fade.style.display = 'flex'; requestAnimationFrame(() => fade.style.opacity = '1');
+  setTimeout(() => {
+    if (punished) player.position.set(state.mapType === 'prison' ? 0 : -13, 0, -24);
+    state.day++; state.timeOfDay = 0.2; state.nightTimer = 15; wasNight = false;
+    state.hp = Math.min(100, state.hp + 15);
+    playSound('mail'); updateHUD(); persistSave();
+    fade.style.opacity = '0';
+    setTimeout(() => { fade.style.display = 'none'; state.sleeping = false; if (!punished) showMessage(`☀️ День ${state.day}! Загляни в Почту!`); }, 650);
+  }, 1700);
+}
+
+function useFood() {
+  if (!state.started || state.foodCount <= 0 || state.unconscious) return;
+  state.foodCount--; state.hunger = Math.min(100, state.hunger + 45); state.hp = Math.min(100, state.hp + 10);
+  playSound('pickup'); showMessage('🥪 Перекусил!'); updateHUD();
+}
+function useWater() {
+  if (!state.started || state.waterCount <= 0 || state.unconscious) return;
+  state.waterCount--; state.thirst = Math.min(100, state.thirst + 50);
+  playSound('pickup'); showMessage('💧 Попил воды!'); updateHUD();
+}
+function useBandage() {
+  if (!state.started || state.bandageCount <= 0 || state.unconscious) return;
+  if (state.woundLevel === 0 && state.hp >= 100) { showMessage('Раны нет.'); return; }
+  state.bandageCount--;
+  if (state.woundLevel === 1) { state.woundLevel = 0; state.hp = Math.min(100, state.hp + 15); showMessage('🩹 Царапина заклеена!'); }
+  else if (state.woundLevel === 2) { state.woundLevel = 1; state.hp = Math.min(100, state.hp + 10); showMessage('🩹 Пластырь притормозил кровь! Сходи в Медпункт!'); }
+  else state.hp = Math.min(100, state.hp + 15);
+  playSound('mail'); updateHUD();
+}
+
+function checkWinCondition() {
+  if (state.cleaned >= state.goal && !state.runWon) {
+    state.runWon = true; state.wins++; playSound('win'); persistSave(); updateWinsUI(); openModal('victoryModal');
+  }
+}
+function updateWinsUI() { const el = document.getElementById('uiWins'); if (el) el.textContent = state.wins; }
+
+// ==========================================
+// МИНИ-ИГРА ЧИСТКИ
+// ==========================================
+const peelCanvas = document.getElementById('peelCanvas');
+const peelCtx = peelCanvas.getContext('2d');
+let peelPatches = [], peelBatch = [], currentVariety = 'normal';
+let peelQuality = 100, isPeelingDrag = false;
+let peelerX = 190, peelerY = 135, prevPeelerX = 190, prevPeelerY = 135, lastPeelTime = 0, peelChips = [];
+
+function openPeelMiniGame() {
+  peelBatch = [...state.heldPotatoes, ...state.tablePotatoes];
+  state.heldPotatoes = []; state.tablePotatoes = [];
+  if (heldPotatoMesh) heldPotatoMesh.visible = false;
+  updateTableVisuals(); updateHUD(); openModal('peelModal'); setupNextPotato();
+}
+
+function setupNextPotato() {
+  currentVariety = peelBatch[0] || 'normal';
+  const info = POTATO_TYPES[currentVariety];
+  document.getElementById('peelTitle').textContent = `🔪 Чистим: ${info.name}`;
+  document.getElementById('peelLeft').textContent = peelBatch.length;
+  peelQuality = 100; peelChips = []; peelPatches = [];
+  const cx = 190, cy = 135, rx = currentVariety === 'giant' ? 140 : 122, ry = currentVariety === 'giant' ? 92 : 80;
+  for (let y = cy - ry + 10; y <= cy + ry - 10; y += 15) {
+    for (let x = cx - rx + 10; x <= cx + rx - 10; x += 15) {
+      if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 0.88) peelPatches.push({ x, y, r: 12 + Math.random()*4, peeled: false, damaged: false });
+    }
+  }
+  drawPeelScene();
+}
+
+function drawPeelScene() {
+  if (!peelPatches.length) return;
+  peelCtx.clearRect(0, 0, peelCanvas.width, peelCanvas.height);
+  const info = POTATO_TYPES[currentVariety];
+  const rx = currentVariety === 'giant' ? 142 : 125, ry = currentVariety === 'giant' ? 94 : 82;
+
+  peelCtx.save();
+  peelCtx.beginPath(); peelCtx.ellipse(190, 135, rx, ry, 0, 0, Math.PI * 2);
+  peelCtx.fillStyle = info.fleshCss; peelCtx.fill();
+  peelCtx.lineWidth = 4; peelCtx.strokeStyle = info.eyeCss; peelCtx.stroke();
+  peelCtx.restore();
+
+  let peeledCount = 0;
+  for (const p of peelPatches) {
+    if (p.damaged) { peelCtx.fillStyle = '#5c3c22'; peelCtx.fillRect(p.x - 5, p.y - 3, 10, 6); }
+    if (p.peeled) { peeledCount++; continue; }
+    peelCtx.beginPath(); peelCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    peelCtx.fillStyle = info.skinCss; peelCtx.fill();
+    peelCtx.fillStyle = info.eyeCss; peelCtx.fillRect(p.x - 2, p.y - 2, 4, 3);
+  }
+
+  for (let i = peelChips.length - 1; i >= 0; i--) {
+    const ch = peelChips[i]; ch.x += ch.vx; ch.y += ch.vy; ch.vy += 0.35; ch.life--;
+    peelCtx.fillStyle = info.skinCss; peelCtx.fillRect(ch.x, ch.y, 7, 4);
+    if (ch.life <= 0) peelChips.splice(i, 1);
+  }
+
+  peelCtx.save();
+  peelCtx.translate(peelerX, peelerY); peelCtx.rotate(-0.45);
+  peelCtx.strokeStyle = '#cfd8dc'; peelCtx.lineWidth = 4;
+  peelCtx.beginPath(); peelCtx.moveTo(-14,-18); peelCtx.lineTo(14,-18); peelCtx.moveTo(-14,-18); peelCtx.lineTo(0,-2); peelCtx.moveTo(14,-18); peelCtx.lineTo(0,-2); peelCtx.stroke();
+  peelCtx.fillStyle = '#3b8c47'; peelCtx.fillRect(-5, -2, 10, 32);
+  peelCtx.fillStyle = '#e0b088'; peelCtx.fillRect(-10, 14, 22, 26);
+  if (state.woundLevel > 0) { peelCtx.fillStyle = '#cc1414'; peelCtx.fillRect(-5, 22, 10, 5); }
+  peelCtx.restore();
+
+  const pct = Math.min(100, Math.round((peeledCount / peelPatches.length) * 100));
+  document.getElementById('peelPct').textContent = pct + '%';
+  document.getElementById('peelFill').style.width = pct + '%';
+  const qEl = document.getElementById('peelQuality');
+  qEl.textContent = Math.max(10, Math.round(peelQuality)) + '%';
+  qEl.style.color = peelQuality >= 75 ? '#85e364' : peelQuality >= 45 ? '#ffd452' : '#ff6961';
+  if (pct >= 92) finishOnePotato();
+}
+
+function handlePeelMove(clientX, clientY) {
+  const rect = peelCanvas.getBoundingClientRect();
+  prevPeelerX = peelerX; prevPeelerY = peelerY;
+  peelerX = (clientX - rect.left) * (peelCanvas.width / rect.width);
+  peelerY = (clientY - rect.top) * (peelCanvas.height / rect.height);
+  if (!isPeelingDrag) { drawPeelScene(); return; }
+
+  const now = performance.now(), dt = Math.max(8, now - lastPeelTime); lastPeelTime = now;
+  const speed = Math.hypot(peelerX - prevPeelerX, peelerY - prevPeelerY) / dt;
+  const radius = 15 + state.upgrades.peeler * 7, tooFast = speed > 1.35;
+  let peeledNow = false;
+
+  for (const p of peelPatches) {
+    if (!p.peeled && Math.hypot(p.x - peelerX, p.y - peelerY) < radius) {
+      p.peeled = true; peeledNow = true;
+      if (tooFast) { p.damaged = true; peelQuality = Math.max(15, peelQuality - 2.6); }
+      if (peelChips.length < 30) peelChips.push({ x: p.x, y: p.y, vx: (Math.random()-0.5)*5, vy: -2 - Math.random()*3, life: 16 });
+    }
+  }
+
+  if (tooFast && peeledNow) {
+    const risk = Math.max(0.015, 0.09 - state.upgrades.gloves * 0.025);
+    if (Math.random() < risk) {
+      playSound('hurt');
+      if (state.woundLevel === 0) {
+        state.woundLevel = 1; state.hp = Math.max(2, state.hp - 12);
+        showMessage('🩹 Царапина на руке! Капает кровь — заклей пластырем [3]!');
+      } else {
+        state.woundLevel = 2; state.hp = Math.max(2, state.hp - 22);
+        showMessage('🩸 СИЛЬНЫЙ ПОРЕЗ! Кровь льётся — беги в Медпункт!');
+      }
+      updateHUD();
+    }
+  }
+  if (peeledNow) playSound('peel');
+  drawPeelScene();
+}
+
+function finishOnePotato() {
+  const info = POTATO_TYPES[currentVariety];
+  const earned = Math.round((info.money + (state.upgrades.peeler - 1) * 8) * Math.max(0.25, peelQuality / 100));
+  state.cleaned += info.value; state.money += earned; state.idleSeconds = 0;
+  peelBatch.shift(); playSound('coin'); broadcastProgress(); updateHUD(); persistSave();
+
+  if (state.cleaned >= state.goal && !state.runWon) { closeAllModals(); checkWinCondition(); return; }
+  if (peelBatch.length > 0) setupNextPotato();
+  else {
+    closeAllModals();
+    showMessage(peelQuality < 70 ? `⚠️ Плохая чистка от спешки! Дали мало: +${earned} ₽` : `✅ Чисто! +${earned} ₽`);
+  }
+}
+
+// ==========================================
+// МАГАЗИН
+// ==========================================
+const SHOP_ITEMS = [
+  { id: 'food', name: '🥪 Бутерброд (Еда)', desc: () => `Восстанавливает голод (+45). Есть: ${state.foodCount}`, cost: () => 25, max: 99, level: () => 0, buy: () => state.foodCount++ },
+  { id: 'water', name: '💧 Бутылка воды', desc: () => `Утоляет жажду (+50). Есть: ${state.waterCount}`, cost: () => 20, max: 99, level: () => 0, buy: () => state.waterCount++ },
+  { id: 'bandage', name: '🩹 Пластырь', desc: () => `Останавливает кровь при царапине. Есть: ${state.bandageCount}`, cost: () => 35, max: 99, level: () => 0, buy: () => state.bandageCount++ },
+  { id: 'dogs', name: '🐶 Собачка-помощник', desc: () => `Носит картошку РЕАЛЬНО ВО РТУ тебе на стол! (${state.upgrades.dogs}/5)`, cost: () => 90 + state.upgrades.dogs * 85, max: 5, level: () => state.upgrades.dogs, buy: () => { state.upgrades.dogs++; spawnHelperDog(); } },
+  { id: 'peeler', name: '🔪 Профи-овощечистка', desc: () => `Шире срез и больше ₽ (Ур. ${state.upgrades.peeler}/6)`, cost: () => 80 + (state.upgrades.peeler - 1) * 95, max: 6, level: () => state.upgrades.peeler, buy: () => state.upgrades.peeler++ },
+  { id: 'gloves', name: '🧤 Защитные перчатки', desc: () => `Защита от порезов (Ур. ${state.upgrades.gloves}/3)`, cost: () => 110 + state.upgrades.gloves * 120, max: 3, level: () => state.upgrades.gloves, buy: () => state.upgrades.gloves++ },
+  { id: 'basket', name: '🧺 Большая корзина', desc: () => `+4 места в руках (Сейчас: ${state.maxHeld})`, cost: () => 120 + state.upgrades.basket * 140, max: 5, level: () => state.upgrades.basket, buy: () => { state.upgrades.basket++; state.maxHeld += 4; } },
+  { id: 'boots', name: '👟 Турбо-берцы', desc: () => `Увеличивают скорость бега (Ур. ${state.upgrades.boots}/4)`, cost: () => 100 + state.upgrades.boots * 110, max: 4, level: () => state.upgrades.boots, buy: () => state.upgrades.boots++ },
+  { id: 'station', name: '🏭 Станция авточистки', desc: () => `Сама чистит картошку, а ты забираешь и получаешь ₽! (Ур. ${state.upgrades.station}/5)`, cost: () => 350 + state.upgrades.station * 320, max: 5, level: () => state.upgrades.station, buy: () => { state.upgrades.station++; if (stationVisualMesh) stationVisualMesh.visible = true; } },
+  { id: 'magnet', name: '🧲 Магнитный автосбор', desc: () => `Авто-сбор рядом с кучей и станцией! (${state.upgrades.magnet}/1)`, cost: () => 850, max: 1, level: () => state.upgrades.magnet, buy: () => { state.upgrades.magnet = 1; } }
+];
+
+function openShopModal() { openModal('shopModal'); renderShop(); }
+function renderShop() {
+  document.getElementById('shopMoney').textContent = state.money.toLocaleString('ru-RU');
+  const list = document.getElementById('shopList'); list.innerHTML = '';
+  SHOP_ITEMS.forEach(item => {
+    const lvl = item.level(), maxed = lvl >= item.max, price = item.cost();
+    const div = document.createElement('div'); div.className = 'shop-item';
+    div.innerHTML = `<div><h4>${item.name}</h4><p>${item.desc()}</p></div>
+      <button ${maxed || state.money < price ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>${maxed ? 'МАКС' : price + ' ₽'}</button>`;
+    div.querySelector('button').addEventListener('click', () => {
+      if (!maxed && state.money >= price) {
+        state.money -= price; item.buy(); playSound('coin'); updateHUD(); renderShop(); persistSave();
+      }
+    });
+    list.appendChild(div);
+  });
+}
+
+// ==========================================
+// ПОЧТА
+// ==========================================
+function openMailModal() {
+  openModal('mailModal');
+  const box = document.getElementById('mailContent');
+  if ((state.day % 4) === 0) {
+    box.innerHTML = `<div style="font-size:44px">📭</div><h3>Сегодня посылок нет</h3><p style="color:#a9bfaa">Почтальон отдыхает (День ${state.day}). Приходи завтра!</p>`;
+    return;
+  }
+  if (state.mailClaimedDay === state.day) {
+    box.innerHTML = `<div style="font-size:44px">📬</div><h3>Посылка за День ${state.day} получена!</h3><p style="color:#a9bfaa">Жди следующего дня после сна.</p>`;
+    return;
+  }
+  const parcels = [
+    { title: 'Посылка с провизией', text: 'Домашние пирожки, вода и пластырь!', money: 100, food: 2, water: 2, bandage: 1, upgrade: null },
+    { title: 'Секретное улучшение!', text: 'Друзья прислали +1 место в руках и деньги!', money: 140, food: 1, water: 1, bandage: 1, upgrade: 'basket' },
+    { title: 'Спецпаёк', text: 'Еда + точилка для овощечистки!', money: 180, food: 2, water: 2, bandage: 2, upgrade: 'peeler' }
+  ];
+  const p = parcels[(state.day - 1) % parcels.length];
+  box.innerHTML = `<div style="font-size:46px">📦</div>
+    <h3>${p.title}</h3>
+    <p style="color:#cfe4cf">${p.text}</p>
+    <p style="color:#ffe37a; font-weight:bold;">+${p.money} ₽, +${p.food} 🥪, +${p.water} 💧, +${p.bandage} 🩹</p>
+    <button id="btnClaimParcel" style="margin-top:10px;">Забрать посылку</button>`;
+  document.getElementById('btnClaimParcel').addEventListener('click', () => {
+    state.money += p.money;
+    state.foodCount += p.food;
+    state.waterCount += p.water;
+    state.bandageCount += p.bandage;
+    if (p.upgrade === 'basket') { state.upgrades.basket++; state.maxHeld += 4; }
+    else if (p.upgrade === 'peeler') state.upgrades.peeler = Math.min(6, state.upgrades.peeler + 1);
+    state.mailClaimedDay = state.day;
+    playSound('mail');
+    showMessage('📦 Посылка получена!');
+    updateHUD(); persistSave();
+    openMailModal();
+  });
+}
+
+// ==========================================
+// МОДАЛКИ
+// ==========================================
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('open');
+  state.modalOpen = true;
+  exitPointerLock();
+}
+function exitPointerLock() {
+  if (document.pointerLockElement) { try { document.exitPointerLock(); } catch {} }
+}
+function closeAllModals() {
+  const peelOpen = document.getElementById('peelModal').classList.contains('open');
+  if (peelOpen && peelBatch.length) {
+    state.heldPotatoes.push(...peelBatch);
+    peelBatch = [];
+    if (heldPotatoMesh) heldPotatoMesh.visible = state.heldPotatoes.length > 0;
+  }
+  document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+  state.modalOpen = false;
+  updateHUD();
+}
+
+// ==========================================
+// HUD
+// ==========================================
+function showMessage(text) {
+  const el = document.getElementById('message');
+  if (el) el.textContent = text;
+}
+function setStatus(text) {
+  const el = document.getElementById('status');
+  if (el) el.textContent = text;
+}
+function getTimeLabel() {
+  const t = state.timeOfDay;
+  if (t < 0.25) return 'Утро';
+  if (t < 0.5) return 'День';
+  if (t < 0.78) return 'Вечер';
+  return 'Ночь';
+}
+function updateHUD() {
+  if (!state.started) return;
+  const $ = id => document.getElementById(id);
+  $('uiCleaned').textContent = state.cleaned.toLocaleString('ru-RU');
+  $('uiGoal').textContent = state.goal.toLocaleString('ru-RU');
+  $('uiPile').textContent = state.pileRemaining.toLocaleString('ru-RU');
+  $('uiHeld').textContent = state.heldPotatoes.length;
+  $('uiMaxHeld').textContent = state.maxHeld;
+  $('uiTable').textContent = state.tablePotatoes.length;
+  $('uiStation').textContent = state.stationStored;
+  $('uiMoney').textContent = state.money.toLocaleString('ru-RU');
+  $('uiDay').textContent = state.day;
+  $('uiTime').textContent = getTimeLabel();
+  $('uiPlayers').textContent = 1 + Object.keys(connections).length;
+  $('barHp').style.width = Math.max(0, state.hp) + '%';
+  $('valHp').textContent = Math.max(0, Math.round(state.hp));
+  $('barHunger').style.width = state.hunger + '%';
+  $('valHunger').textContent = Math.round(state.hunger);
+  $('barThirst').style.width = state.thirst + '%';
+  $('valThirst').textContent = Math.round(state.thirst);
+  $('woundStatus').style.display = state.woundLevel > 0 ? 'block' : 'none';
+  $('cntFood').textContent = state.foodCount;
+  $('cntWater').textContent = state.waterCount;
+  $('cntBandage').textContent = state.bandageCount;
+  $('uiWins').textContent = state.wins;
+  const canMail = (state.day % 4) !== 0 && state.mailClaimedDay !== state.day;
+  $('mailBadge').style.display = canMail ? 'block' : 'none';
+  if (heldPotatoMesh) heldPotatoMesh.visible = state.heldPotatoes.length > 0;
+  if (fpWoundMesh) fpWoundMesh.visible = state.woundLevel > 0;
+  const blood = $('bloodOverlay');
+  const lowHp = state.hp < 40 ? (40 - state.hp) / 40 : 0;
+  blood.style.boxShadow = `inset 0 0 90px rgba(210, 20, 20, ${lowHp * 0.7})`;
+}
+
+// ==========================================
+// ВВОД: МЕНЮ (работает сразу, до запуска 3D)
+// ==========================================
+function setupMenuInput() {
+  // Табы
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Карты
+  const mapCont = document.getElementById('mapChoices');
+  mapCont.querySelectorAll('.choice-card').forEach(card => {
+    card.addEventListener('click', () => {
+      mapCont.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedMap = card.dataset.map;
+    });
+  });
+
+  // Перки
+  const perkCont = document.getElementById('perkChoices');
+  perkCont.querySelectorAll('.choice-card').forEach(card => {
+    card.addEventListener('click', () => {
+      perkCont.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedPerk = card.dataset.perk;
+    });
+  });
+
+  // Старт / Продолжить
+  document.getElementById('btnStart').addEventListener('click', () => startGame(false));
+  document.getElementById('btnContinue').addEventListener('click', () => startGame(true));
+
+  // Сброс забега
+  document.getElementById('btnResetRunSave').addEventListener('click', () => {
+    globalSave.activeRun = null;
+    persistSave();
+    updateMenuSaveUI();
+    setStatus('Забег сброшен. Победы и друзья сохранены.');
+  });
+
+  // Друзья в меню
+  document.getElementById('btnCreateRoom').addEventListener('click', () => { createRoom(); });
+  document.getElementById('btnCopyInvite').addEventListener('click', async () => {
+    if (!roomCodeCurrent) { setStatus('Сначала создай комнату.'); return; }
+    const link = `${location.origin}${location.pathname}?room=${roomCodeCurrent}`;
+    try { await navigator.clipboard.writeText(link); setStatus('Ссылка скопирована!'); }
+    catch { setStatus('Ссылка: ' + link); }
+  });
+  document.getElementById('btnJoinRoom').addEventListener('click', () => joinRoom(document.getElementById('roomCode').value));
+  document.getElementById('btnAddFriend').addEventListener('click', () => {
+    const name = document.getElementById('friendNameInput').value.trim();
+    const code = document.getElementById('friendCodeInput').value.trim().toUpperCase();
+    if (!name || !code) { setStatus('Введите имя и код друга.'); return; }
+    globalSave.friends.push({ name, code });
+    persistSave();
+    renderFriendsListMenu();
+    renderFriendsListHud();
+    document.getElementById('friendNameInput').value = '';
+    document.getElementById('friendCodeInput').value = '';
+    setStatus('Друг добавлен!');
+  });
+
+  // ?room=CODE
+  const urlRoom = new URLSearchParams(location.search).get('room');
+  if (urlRoom) {
+    const inp = document.getElementById('roomCode');
+    if (inp) inp.value = urlRoom.toUpperCase();
+  }
+}
+
+// ==========================================
+// ВВОД: ИГРА (только после запуска 3D)
+// ==========================================
+function clampPitch() { pitch = Math.max(-1.2, Math.min(1.2, pitch)); }
+
+function setupInput() {
+  document.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyE') { if (!e.repeat) interact(); }
+    if (e.code === 'KeyF') { if (!e.repeat) toggleFriendsModal(); }
+    if (e.code === 'KeyB') { if (!e.repeat && state.started) openShopModal(); }
+    if (e.code === 'KeyM') { if (!e.repeat && state.started) openMailModal(); }
+    if (e.code === 'KeyV') { if (!e.repeat) toggleVoice(); }
+    if (e.code === 'Digit1') useFood();
+    if (e.code === 'Digit2') useWater();
+    if (e.code === 'Digit3') useBandage();
+    if (e.code === 'Escape') closeAllModals();
+  });
+  document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  const canvas = renderer.domElement;
+  canvas.addEventListener('click', () => {
+    if (state.started && !state.modalOpen && !state.sleeping && !state.unconscious && !document.pointerLockElement) {
+      try { canvas.requestPointerLock?.(); } catch {}
+    }
+  });
+  document.addEventListener('mousemove', e => {
+    if (document.pointerLockElement === canvas) {
+      yaw -= e.movementX * 0.0022;
+      pitch -= e.movementY * 0.0022;
+      clampPitch();
+    } else if (isMouseDragging) {
+      const dx = e.clientX - lastDragX, dy = e.clientY - lastDragY;
+      lastDragX = e.clientX; lastDragY = e.clientY;
+      yaw -= dx * 0.005;
+      pitch -= dy * 0.005;
+      clampPitch();
+    }
+  });
+  canvas.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    isMouseDragging = true; lastDragX = e.clientX; lastDragY = e.clientY;
+  });
+  document.addEventListener('mouseup', () => { isMouseDragging = false; });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  // Мини-игра
+  peelCanvas.addEventListener('mousedown', e => { isPeelingDrag = true; handlePeelMove(e.clientX, e.clientY); });
+  peelCanvas.addEventListener('mousemove', e => { handlePeelMove(e.clientX, e.clientY); });
+  peelCanvas.addEventListener('mouseup', () => { isPeelingDrag = false; });
+  peelCanvas.addEventListener('mouseleave', () => { isPeelingDrag = false; });
+  peelCanvas.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0]; isPeelingDrag = true; handlePeelMove(t.clientX, t.clientY); }, { passive: false });
+  peelCanvas.addEventListener('touchmove', e => { e.preventDefault(); const t = e.touches[0]; handlePeelMove(t.clientX, t.clientY); }, { passive: false });
+  peelCanvas.addEventListener('touchend', e => { e.preventDefault(); isPeelingDrag = false; }, { passive: false });
+
+  // Мобильный стик
+  const stick = document.getElementById('stick');
+  const knob = document.getElementById('knob');
+  let stickActive = false, stickStartX = 0, stickStartY = 0;
+  stick.addEventListener('pointerdown', e => {
+    stickActive = true; stickStartX = e.clientX; stickStartY = e.clientY;
+    try { stick.setPointerCapture(e.pointerId); } catch {}
+  });
+  stick.addEventListener('pointermove', e => {
+    if (!stickActive) return;
+    const dx = e.clientX - stickStartX, dy = e.clientY - stickStartY;
+    const max = 40, len = Math.hypot(dx, dy);
+    const kx = len > max ? dx / len * max : dx;
+    const ky = len > max ? dy / len * max : dy;
+    knob.style.transform = `translate(${kx}px, ${ky}px)`;
+    moveX = kx / max; moveY = ky / max;
+  });
+  const endStick = () => { stickActive = false; knob.style.transform = ''; moveX = 0; moveY = 0; };
+  stick.addEventListener('pointerup', endStick);
+  stick.addEventListener('pointercancel', endStick);
+  stick.addEventListener('pointerleave', endStick);
+
+  // Кнопки HUD
+  document.getElementById('btnFriendsHud').addEventListener('click', toggleFriendsModal);
+  document.getElementById('btnShop').addEventListener('click', () => { if (state.started) openShopModal(); });
+  document.getElementById('btnMail').addEventListener('click', () => { if (state.started) openMailModal(); });
+  document.getElementById('btnVoice').addEventListener('click', toggleVoice);
+  document.getElementById('btnUseFood').addEventListener('click', useFood);
+  document.getElementById('btnUseWater').addEventListener('click', useWater);
+  document.getElementById('btnUseBandage').addEventListener('click', useBandage);
+  document.getElementById('btnClosePeel').addEventListener('click', closeAllModals);
+  document.getElementById('btnCloseShop').addEventListener('click', closeAllModals);
+  document.getElementById('btnCloseMail').addEventListener('click', closeAllModals);
+  document.getElementById('btnCloseFriends').addEventListener('click', closeAllModals);
+  document.getElementById('btnMobInteract').addEventListener('click', interact);
+  document.getElementById('btnMobVoice').addEventListener('click', toggleVoice);
+
+  // Победа
+  document.getElementById('btnVictoryContinue').addEventListener('click', closeAllModals);
+  document.getElementById('btnVictoryNewRun').addEventListener('click', () => {
+    closeAllModals();
+    persistSave();
+    const map = state.mapType, name = state.playerName, perk = state.perk || 'money', goal = state.goal;
+    resetRun(map, name, perk, goal);
+    clearWorld();
+    buildWorld(state.mapType);
+    for (let i = 0; i < state.upgrades.dogs; i++) spawnHelperDog();
+    createGuard();
+    state.started = true;
+    if (fpArmGroup?.userData.sleeve) {
+      fpArmGroup.userData.sleeve.material.color.setHex(state.mapType === 'army' ? 0x475e3c : 0xe67e22);
+    }
+    updateHUD();
+  });
+
+  window.addEventListener('resize', () => {
+    if (!camera) return;
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+  window.addEventListener('beforeunload', persistSave);
+}
+
+// ==========================================
+// ДВИЖЕНИЕ
+// ==========================================
+function handleMovement(delta) {
+  let f = 0, s = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) f += 1;
+  if (keys['KeyS'] || keys['ArrowDown']) f -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) s += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) s -= 1;
+  if (Math.abs(moveY) > 0.1) f += -moveY;
+  if (Math.abs(moveX) > 0.1) s += moveX;
+
+  const len = Math.hypot(f, s);
+  if (len > 0.01) {
+    f /= Math.max(1, len); s /= Math.max(1, len);
+    const speed = 5.2 + state.upgrades.boots * 0.9;
+    const forwardX = -Math.sin(yaw), forwardZ = -Math.cos(yaw);
+    const rightX = Math.cos(yaw), rightZ = -Math.sin(yaw);
+    const dx = (forwardX * f + rightX * s) * speed * delta;
+    const dz = (forwardZ * f + rightZ * s) * speed * delta;
+    const nx = player.position.x + dx, nz = player.position.z + dz;
+    if (canMoveTo(nx, player.position.z)) player.position.x = nx;
+    if (canMoveTo(player.position.x, nz)) player.position.z = nz;
+  }
+
+  if (state.upgrades.magnet) {
+    autoCollectTimer -= delta;
+    if (autoCollectTimer <= 0) {
+      autoCollectTimer = 0.6;
+      if (state.heldPotatoes.length < state.maxHeld) {
+        const pileDist = Math.hypot(player.position.x - pileBasePos.x, player.position.z - pileBasePos.z);
+        if (pileDist < 7 && state.pileRemaining > 0) {
+          const v = removeRandomPotatoFromPile();
+          if (v) {
+            state.heldPotatoes.push(v);
+            if (heldPotatoMesh) { heldPotatoMesh.material.color.setHex(POTATO_TYPES[v].hex); heldPotatoMesh.visible = true; }
+            playSound('pickup');
+          }
+        }
+      }
+      if (state.stationStored > 0) {
+        const stDist = Math.hypot(player.position.x - 9, player.position.z - 6);
+        if (stDist < 5) collectFromStation();
+      }
+    }
+  }
+}
+
+function updateCamera() {
+  if (!camera || !player) return;
+  camera.position.set(player.position.x, 1.62, player.position.z);
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+  camera.rotation.z = 0;
+}
+
+// ==========================================
+// ОБНОВЛЕНИЯ
+// ==========================================
+function updateTimeOfDay(delta) {
+  if (state.sleeping) return;
+  state.timeOfDay += delta / 240;
+  if (state.timeOfDay >= 1) { state.timeOfDay -= 1; state.day++; }
+  const isNight = state.timeOfDay >= 0.78;
+  if (isNight) {
+    if (!wasNight) state.nightTimer = 15;
+    state.nightTimer = Math.max(0, state.nightTimer - delta);
+  } else {
+    state.nightTimer = 15;
+  }
+  wasNight = isNight;
+}
+
+function updateDayNightVisuals() {
+  const t = state.timeOfDay;
+  const angle = t * Math.PI * 2;
+  const sunHeight = Math.sin(angle);
+  const daylight = Math.max(0, Math.min(1, (sunHeight + 0.15) / 0.7));
+
+  if (sunMesh) sunMesh.position.set(Math.cos(angle) * 80, sunHeight * 80, 20);
+  if (moonMesh) moonMesh.position.set(-Math.cos(angle) * 80, -sunHeight * 80, -20);
+  if (starsPoints) starsPoints.material.opacity = 1 - daylight;
+
+  if (sunLight) sunLight.intensity = 0.25 + daylight * 1.6;
+  if (hemiLight) hemiLight.intensity = 0.35 + daylight * 0.75;
+
+  for (const sl of streetLights) {
+    sl.light.intensity = (1 - daylight) * 2.2;
+    sl.bulb.material.color.setHex((1 - daylight) > 0.35 ? 0xffd27a : 0x555555);
+  }
+
+  const dayColor = new THREE.Color(0x87b6d9);
+  const nightColor = new THREE.Color(0x0a1020);
+  const bg = nightColor.clone().lerp(dayColor, daylight);
+  if (scene.background && scene.background.copy) scene.background.copy(bg);
+  if (scene.fog) scene.fog.color.copy(bg);
+}
+
+function updateHungerThirst(delta) {
+  if (state.sleeping || state.unconscious) return;
+  state.hunger = Math.max(0, state.hunger - delta * 0.6);
+  state.thirst = Math.max(0, state.thirst - delta * 0.8);
+  if (state.hunger <= 0 || state.thirst <= 0) {
+    state.hp -= delta * 2.5;
+  }
+  if (state.hp <= 0 && !state.unconscious) {
+    state.hp = 0;
+    triggerUnconscious();
+  }
+}
+
+function updateWoundAndBlood(delta) {
+  if (state.sleeping || state.unconscious) return;
+  if (state.woundLevel > 0) {
+    bleedDropTimer -= delta;
+    if (bleedDropTimer <= 0) {
+      bleedDropTimer = state.woundLevel === 2 ? 0.3 : 1.0;
+      spawnBloodDrop(player.position.x + (Math.random()-0.5)*0.3, 1.1, player.position.z + (Math.random()-0.5)*0.3);
+    }
+    state.hp -= delta * (state.woundLevel === 2 ? 1.8 : 0.4);
+    if (state.hp <= 0 && !state.unconscious) {
+      state.hp = 0; triggerUnconscious();
+    }
+  }
+  if (!state.modalOpen && !state.sleeping) state.idleSeconds += delta;
+}
+
+let stationTimer = 0;
+function updateStation(delta) {
+  if (state.upgrades.station <= 0) return;
+  stationTimer -= delta;
+  if (stationTimer <= 0) {
+    stationTimer = Math.max(0.6, 2.5 - state.upgrades.station * 0.35);
+    if (state.pileRemaining > 0 && state.stationStored < state.upgrades.station * 6) {
+      if (removeRandomPotatoFromPile()) state.stationStored++;
+    }
+  }
+}
+
+function updateInteractPrompt() {
+  const prompt = document.getElementById('interactPrompt');
+  if (!state.started || state.unconscious || state.sleeping || state.modalOpen) { prompt.style.display = 'none'; return; }
+  const target = getNearestInteractable();
+  if (target && target.getLabel) {
+    const label = target.getLabel();
+    if (label) { prompt.textContent = label; prompt.style.display = 'block'; return; }
+  }
+  prompt.style.display = 'none';
+}
+
+// ==========================================
+// СЕТЬ (PeerJS)
+// ==========================================
+async function loadPeerCtor() {
+  if (PeerCtor) return PeerCtor;
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/+esm',
+    'https://esm.sh/peerjs@1.5.4',
+    'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
+  ];
+  for (const url of urls) {
+    try {
+      const mod = await import(url);
+      PeerCtor = mod.Peer || mod.default || (typeof window !== 'undefined' && window.Peer) || null;
+      if (PeerCtor) return PeerCtor;
+    } catch {}
+  }
+  return null;
+}
+
+function attachPeerCallHandler(p) {
+  p.on('call', call => {
+    try { call.answer(voiceStream || undefined); } catch {}
+    call.on('stream', stream => playRemoteAudio(call.peer, stream));
+  });
+}
+
+function destroyPeer() {
+  for (const conn of Object.values(connections)) { try { conn.close(); } catch {} }
+  connections = {};
+  if (peer) { try { peer.destroy(); } catch {} peer = null; }
+  isHost = false; roomCodeCurrent = '';
+  for (const id in remotePlayers) removeRemotePlayer(id);
+  updateRoomUI();
+}
+
+async function createRoom() {
+  const Ctor = await loadPeerCtor();
+  if (!Ctor) { setStatus('Нет доступа к P2P-сети (проверьте интернет).'); return; }
+  const code = Math.random().toString(36).slice(2, 7).toUpperCase();
+  destroyPeer();
+  roomCodeCurrent = code;
+  try {
+    peer = new Ctor('potato-' + code, { debug: 0 });
+  } catch (e) { setStatus('Ошибка создания комнаты.'); return; }
+  isHost = true;
+  attachPeerCallHandler(peer);
+  peer.on('open', () => {
+    myPeerId = peer.id;
+    setStatus(`Комната создана! Код: ${code}. Отправь друзьям.`);
+    updateRoomUI();
+  });
+  peer.on('connection', conn => setupConnection(conn));
+  peer.on('error', err => setStatus('Ошибка сети: ' + (err?.type || 'unknown')));
+}
+
+async function joinRoom(code) {
+  code = (code || '').trim().toUpperCase();
+  if (!code) { setStatus('Введите код комнаты.'); return; }
+  const Ctor = await loadPeerCtor();
+  if (!Ctor) { setStatus('Нет доступа к P2P-сети (проверьте интернет).'); return; }
+  destroyPeer();
+  roomCodeCurrent = code;
+  try {
+    peer = new Ctor({ debug: 0 });
+  } catch (e) { setStatus('Ошибка сети.'); return; }
+  isHost = false;
+  attachPeerCallHandler(peer);
+  peer.on('open', () => {
+    myPeerId = peer.id;
+    const conn = peer.connect('potato-' + code, { reliable: true });
+    setupConnection(conn);
+    setStatus('Подключаемся к комнате ' + code + '...');
+  });
+  peer.on('error', err => setStatus('Ошибка сети: ' + (err?.type || 'unknown')));
+}
+
+function setupConnection(conn) {
+  conn.on('open', () => {
+    connections[conn.peer] = conn;
+    setStatus('Подключено к игроку!');
+    conn.send({ type: 'hello', name: state.playerName || 'Игрок' });
+    updateRoomUI();
+    updateHUD();
+  });
+  conn.on('data', data => handleNetData(conn, data));
+  conn.on('close', () => {
+    delete connections[conn.peer];
+    removeRemotePlayer(conn.peer);
+    updateRoomUI();
+    updateHUD();
+  });
+}
+
+function handleNetData(conn, data) {
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'hello') {
+    const rp = ensureRemotePlayer(conn.peer, data.name);
+    if (!isHost) {
+      try { conn.send({ type: 'hello', name: state.playerName || 'Игрок' }); } catch {}
+    }
+    updateHUD();
+  } else if (data.type === 'state') {
+    const rp = ensureRemotePlayer(conn.peer, data.name);
+    if (rp) {
+      rp.targetX = data.x; rp.targetZ = data.z; rp.rotY = data.yaw;
+      if (data.name) { rp.name = data.name; rp.tag.textContent = data.name; }
+    }
+  } else if (data.type === 'progress') {
+    // расширяемо
+  }
+}
+
+function ensureRemotePlayer(peerId, name) {
+  if (!scene || !textures.potato) return null;
+  if (remotePlayers[peerId]) {
+    if (name) { remotePlayers[peerId].name = name; remotePlayers[peerId].tag.textContent = name; }
+    return remotePlayers[peerId];
+  }
+  const shirtTex = state.mapType === 'army' ? textures.armyShirt : textures.prisonShirt;
+  const char = createMinecraftCharacter(shirtTex);
+  scene.add(char.group);
+  const tag = document.createElement('div');
+  tag.className = 'nametag';
+  tag.textContent = name || 'Игрок';
+  document.getElementById('nameTags').appendChild(tag);
+  const rp = { char, name: name || 'Игрок', tag, targetX: 0, targetZ: 0, rotY: 0 };
+  remotePlayers[peerId] = rp;
+  return rp;
+}
+
+function removeRemotePlayer(peerId) {
+  const rp = remotePlayers[peerId];
+  if (!rp) return;
+  if (rp.char && rp.char.group && rp.char.group.parent) rp.char.group.parent.remove(rp.char.group);
+  if (rp.tag && rp.tag.parentNode) rp.tag.parentNode.removeChild(rp.tag);
+  delete remotePlayers[peerId];
+}
+
+function updateRemotePlayers(delta) {
+  for (const id in remotePlayers) {
+    const rp = remotePlayers[id];
+    if (!rp.char || !rp.char.group) continue;
+    const g = rp.char.group;
+    g.position.x += (rp.targetX - g.position.x) * Math.min(1, delta * 10);
+    g.position.z += (rp.targetZ - g.position.z) * Math.min(1, delta * 10);
+    g.rotation.y = rp.rotY;
+    animateLimbs(rp.char.parts, performance.now() * 0.01);
+    if (camera && rp.tag) {
+      const v = new THREE.Vector3(g.position.x, 2.2, g.position.z).project(camera);
+      if (v.z < 1) {
+        const sx = (v.x * 0.5 + 0.5) * innerWidth;
+        const sy = (-v.y * 0.5 + 0.5) * innerHeight;
+        rp.tag.style.display = 'block';
+        rp.tag.style.left = sx + 'px';
+        rp.tag.style.top = sy + 'px';
+      } else rp.tag.style.display = 'none';
+    }
+  }
+}
+
+function broadcastState(delta) {
+  if (!peer || Object.keys(connections).length === 0) return;
+  netTimer -= delta;
+  if (netTimer > 0) return;
+  netTimer = 0.1;
+  const msg = { type: 'state', x: player.position.x, z: player.position.z, yaw, name: state.playerName };
+  for (const conn of Object.values(connections)) {
+    if (conn.open) { try { conn.send(msg); } catch {} }
+  }
+}
+
+function broadcastProgress() {
+  if (!peer || Object.keys(connections).length === 0) return;
+  const msg = { type: 'progress', cleaned: state.cleaned, goal: state.goal, name: state.playerName };
+  for (const conn of Object.values(connections)) {
+    if (conn.open) { try { conn.send(msg); } catch {} }
+  }
+}
+
+function playRemoteAudio(peerId, stream) {
+  if (remoteAudios[peerId]) return;
+  const audio = new Audio();
+  audio.srcObject = stream;
+  audio.autoplay = true;
+  audio.play().catch(() => {});
+  remoteAudios[peerId] = audio;
+}
+
+async function toggleVoice() {
+  if (voiceEnabled) {
+    voiceEnabled = false;
+    if (voiceStream) { voiceStream.getTracks().forEach(t => t.stop()); voiceStream = null; }
+    for (const id in remoteAudios) { try { remoteAudios[id].pause(); } catch {} }
+    showMessage('🎤 Микрофон выключен');
+    return;
+  }
+  try {
+    voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    voiceEnabled = true;
+    showMessage('🎤 Микрофон включён');
+    if (peer && Object.keys(connections).length > 0) {
+      for (const conn of Object.values(connections)) {
+        if (conn.open) {
+          const call = peer.call(conn.peer, voiceStream);
+          if (call) call.on('stream', stream => playRemoteAudio(conn.peer, stream));
+        }
+      }
+    }
+  } catch {
+    showMessage('❌ Не удалось получить доступ к микрофону');
+  }
+}
+
+function updateRoomUI() {
+  renderInGameRoomBox();
+  renderFriendsListMenu();
+  renderFriendsListHud();
+}
+function renderInGameRoomBox() {
+  const box = document.getElementById('inGameRoomBox');
+  if (!box) return;
+  if (roomCodeCurrent && isHost) {
+    box.innerHTML = `<b>🏠 Твоя комната:</b> <span style="color:#ffe37a;font-weight:bold;">${escapeHtml(roomCodeCurrent)}</span><br>
+      <span style="font-size:12px;color:#a8c0aa;">Игроков подключено: ${Object.keys(connections).length}</span>`;
+  } else if (peer) {
+    box.innerHTML = `<b>🔗 Ты в комнате</b><br><span style="font-size:12px;color:#a8c0aa;">Подключено: ${Object.keys(connections).length}</span>`;
+  } else {
+    box.innerHTML = `<span style="font-size:12px;color:#a8c0aa;">Ты не в комнате. Создай комнату в меню (вкладка «Друзья»).</span>`;
+  }
+}
+function renderFriendsListMenu() {
+  const box = document.getElementById('friendsListMenu');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!globalSave.friends.length) { box.innerHTML = '<p style="font-size:12px;color:#8fa892;">Пока нет друзей.</p>'; return; }
+  globalSave.friends.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'friend-row';
+    div.innerHTML = `<span><b>${escapeHtml(f.name)}</b> <span style="color:#8fa892;font-size:11px;">${escapeHtml(f.code)}</span></span>`;
+    const btn = document.createElement('button');
+    btn.className = 'secondary';
+    btn.textContent = 'Войти';
+    btn.addEventListener('click', () => joinRoom(f.code));
+    div.appendChild(btn);
+    box.appendChild(div);
+  });
+}
+function renderFriendsListHud() {
+  const box = document.getElementById('friendsListHud');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!globalSave.friends.length) { box.innerHTML = '<p style="font-size:12px;color:#8fa892;">Пока нет друзей.</p>'; return; }
+  globalSave.friends.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'friend-row';
+    div.innerHTML = `<span><b>${escapeHtml(f.name)}</b> <span style="color:#8fa892;font-size:11px;">${escapeHtml(f.code)}</span></span>`;
+    const btn = document.createElement('button');
+    btn.className = 'secondary';
+    btn.textContent = 'Подключиться';
+    btn.addEventListener('click', () => joinRoom(f.code));
+    div.appendChild(btn);
+    box.appendChild(div);
+  });
+}
+
+function toggleFriendsModal() {
+  if (!state.started) return;
+  if (document.getElementById('friendsModal').classList.contains('open')) closeAllModals();
+  else { updateRoomUI(); openModal('friendsModal'); }
+}
+
+// ==========================================
+// СОХРАНЕНИЕ / ЗАГРУЗКА
+// ==========================================
+function persistSave() {
+  globalSave.wins = state.wins;
+  if (state.started) {
+    globalSave.activeRun = {
+      mapType: state.mapType, playerName: state.playerName, perk: state.perk,
+      cleaned: state.cleaned, goal: state.goal, pileRemaining: state.pileRemaining,
+      money: state.money, day: state.day, maxHeld: state.maxHeld,
+      foodCount: state.foodCount, waterCount: state.waterCount, bandageCount: state.bandageCount,
+      upgrades: { ...state.upgrades }, mailClaimedDay: state.mailClaimedDay, runWon: state.runWon
+    };
+  }
+  try { safeStorage.set(SAVE_KEY, JSON.stringify(globalSave)); } catch {}
+}
+
+function updateMenuSaveUI() {
+  const box = document.getElementById('continueBox');
+  const summary = document.getElementById('saveSummary');
+  if (globalSave.activeRun) {
+    const r = globalSave.activeRun;
+    summary.textContent = `День ${r.day}, очищено ${r.cleaned}/${r.goal}`;
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+  const details = document.getElementById('saveDetailsBox');
+  if (details) {
+    details.innerHTML = `<b>Побед:</b> ${globalSave.wins}<br>
+      <b>Друзей:</b> ${globalSave.friends.length}<br>
+      ${globalSave.activeRun ? `<b>Активный забег:</b> День ${globalSave.activeRun.day}, очищено ${globalSave.activeRun.cleaned} / ${globalSave.activeRun.goal}, денег ${globalSave.activeRun.money} ₽` : 'Активного забега нет.'}`;
+  }
+}
+
+function resetRun(mapType, playerName, perk, goal) {
+  state.mapType = mapType;
+  state.playerName = playerName;
+  state.perk = perk || 'money';
+  state.wins = globalSave.wins || 0;
+  state.runWon = false;
+  state.cleaned = 0;
+  state.goal = goal;
+  state.pileRemaining = goal;
+  state.money = 0;
+  state.day = 1;
+  state.timeOfDay = 0.22;
+  state.nightTimer = 15;
+  wasNight = false;
+  state.heldPotatoes = [];
+  state.maxHeld = 5;
+  state.tablePotatoes = [];
+  state.stationStored = 0;
+  state.stationProgress = 0;
+  state.hp = 100;
+  state.hunger = 100;
+  state.thirst = 100;
+  state.woundLevel = 0;
+  state.foodCount = 1;
+  state.waterCount = 1;
+  state.bandageCount = 1;
+  state.idleSeconds = 0;
+  state.sleeping = false;
+  state.modalOpen = false;
+  state.unconscious = false;
+  state.rescueTimer = 15;
+  state.upgrades = { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0 };
+  state.mailClaimedDay = 0;
+  if (state.perk === 'money') state.money += 60;
+  else if (state.perk === 'gloves') state.upgrades.gloves += 1;
+  else if (state.perk === 'ration') { state.foodCount += 3; state.waterCount += 3; state.bandageCount += 2; }
+  else if (state.perk === 'basket') { state.maxHeld += 2; state.upgrades.basket += 1; }
+}
+
+function loadRun(run) {
+  state.mapType = run.mapType || 'prison';
+  state.playerName = run.playerName || 'Игрок';
+  state.perk = run.perk || 'money';
+  state.cleaned = run.cleaned || 0;
+  state.goal = run.goal || 10000;
+  state.pileRemaining = run.pileRemaining ?? state.goal;
+  state.money = run.money || 0;
+  state.day = run.day || 1;
+  state.maxHeld = run.maxHeld || 5;
+  state.foodCount = run.foodCount ?? 1;
+  state.waterCount = run.waterCount ?? 1;
+  state.bandageCount = run.bandageCount ?? 1;
+  state.upgrades = { dogs:0, peeler:1, gloves:0, basket:0, boots:0, station:0, magnet:0, ...(run.upgrades||{}) };
+  state.mailClaimedDay = run.mailClaimedDay || 0;
+  state.runWon = !!run.runWon;
+  state.heldPotatoes = [];
+  state.tablePotatoes = [];
+  state.stationStored = 0;
+  state.hp = 100; state.hunger = 100; state.thirst = 100;
+  state.woundLevel = 0; state.idleSeconds = 0;
+  state.timeOfDay = 0.22; state.nightTimer = 15; wasNight = false;
+  state.sleeping = false; state.modalOpen = false; state.unconscious = false;
+}
+
+function clearWorld() {
+  if (!scene) return;
+  const keep = new Set([camera, player, hemiLight, sunLight]);
+  for (let i = scene.children.length - 1; i >= 0; i--) {
+    const c = scene.children[i];
+    if (keep.has(c)) continue;
+    scene.remove(c);
+  }
+  colliders = []; interactables = []; dogs = []; tablePotatoMeshes = [];
+  bloodDrops = []; bloodPuddles = []; streetLights = [];
+  for (const id in remotePlayers) { if (remotePlayers[id].tag) remotePlayers[id].tag.remove(); }
+  remotePlayers = {};
+  pileInstanced = null; pileData = []; pileCoreMesh = null; stationVisualMesh = null;
+  guardNPC = null; stretcherRig = null; sunMesh = null; moonMesh = null; starsPoints = null;
+  document.getElementById('nameTags').innerHTML = '';
+  if (player) player.position.set(0, 0, 0);
+  yaw = 0; pitch = 0;
+}
+
+// ==========================================
+// ДВИЖОК
+// ==========================================
+function createFirstPersonArm() {
+  fpArmGroup = new THREE.Group();
+  camera.add(fpArmGroup);
+  const sleeveMat = new THREE.MeshStandardMaterial({ color: 0xe67e22, roughness: 0.9 });
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.16), mat(textures.skin));
+  arm.position.set(0.33, -0.42, -0.52);
+  arm.rotation.set(-0.7, 0.15, 0.1);
+  fpArmGroup.add(arm);
+  const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.2), sleeveMat);
+  sleeve.position.set(0.33, -0.66, -0.38);
+  sleeve.rotation.set(-0.7, 0.15, 0.1);
+  fpArmGroup.add(sleeve);
+  fpWoundMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.18), new THREE.MeshBasicMaterial({ color: 0xcc1414 }));
+  fpWoundMesh.position.set(0.33, -0.34, -0.58);
+  fpWoundMesh.visible = false;
+  fpArmGroup.add(fpWoundMesh);
+  heldPotatoMesh = createPotatoMesh('normal', 0.9);
+  heldPotatoMesh.position.set(0.36, -0.3, -0.75);
+  heldPotatoMesh.visible = false;
+  fpArmGroup.add(heldPotatoMesh);
+  fpArmGroup.userData.sleeve = sleeve;
+}
+
+async function initEngine() {
+  const loaded = await threeLoadPromise;
+  if (!loaded) return false;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87b6d9);
+  scene.fog = new THREE.Fog(0x87b6d9, 60, 170);
+
+  camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 400);
+  camera.rotation.order = 'YXZ';
+  scene.add(camera);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.getElementById('game').appendChild(renderer.domElement);
+
+  clock = new THREE.Clock();
+  raycaster = new THREE.Raycaster();
+  pileBasePos = new THREE.Vector3();
+
+  hemiLight = new THREE.HemisphereLight(0xbfd8ff, 0x4a5a3a, 0.9);
+  scene.add(hemiLight);
+
+  sunLight = new THREE.DirectionalLight(0xfff2cc, 1.6);
+  sunLight.position.set(30, 50, 20);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.left = -70;
+  sunLight.shadow.camera.right = 70;
+  sunLight.shadow.camera.top = 70;
+  sunLight.shadow.camera.bottom = -70;
+  sunLight.shadow.camera.near = 1;
+  sunLight.shadow.camera.far = 200;
+  scene.add(sunLight);
+
+  initTextures();
+
+  player = new THREE.Group();
+  player.position.set(0, 0, 0);
+  scene.add(player);
+
+  createFirstPersonArm();
+
+  bloodDropGeo = new THREE.SphereGeometry(0.06, 6, 6);
+  bloodMat = new THREE.MeshBasicMaterial({ color: 0xaa0a0a });
+  puddleGeo = new THREE.CircleGeometry(1, 16);
+  puddleGeo.rotateX(-Math.PI / 2);
+
+  setupInput();
+  animate();
+  return true;
+}
+
+async function ensureEngine() {
+  if (engineReady) return true;
+  const ok = await initEngine();
+  engineReady = ok;
+  return ok;
+}
+
+async function startGame(continueMode) {
+  if (gameStarting) return;
+  gameStarting = true;
+  try {
+    const ok = await ensureEngine();
+    if (!ok) { alert('Не удалось загрузить 3D-движок Three.js. Проверьте подключение к интернету.'); return; }
+
+    if (continueMode && globalSave.activeRun) {
+      loadRun(globalSave.activeRun);
+    } else {
+      const name = (document.getElementById('playerName').value || '').trim() || 'Игрок';
+      const goal = parseInt(document.getElementById('difficultySelect').value, 10) || 10000;
+      resetRun(selectedMap, name, selectedPerk, goal);
+    }
+
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('hud').style.display = 'block';
+
+    buildWorld(state.mapType);
+    for (let i = 0; i < state.upgrades.dogs; i++) spawnHelperDog();
+    createGuard();
+
+    if (fpArmGroup?.userData.sleeve) {
+      fpArmGroup.userData.sleeve.material.color.setHex(state.mapType === 'army' ? 0x475e3c : 0xe67e22);
+    }
+
+    state.started = true;
+    updateHUD();
+    persistSave();
+    playSound('mail');
+    showMessage('Иди к большой куче картошки и жми E!');
+  } finally {
+    gameStarting = false;
+  }
+}
+
+// ==========================================
+// ГЛАВНЫЙ ЦИКЛ
+// ==========================================
+function animate() {
+  requestAnimationFrame(animate);
+  if (!renderer || !scene || !camera) return;
+  const delta = Math.min(0.05, clock.getDelta());
+  const elapsed = clock.elapsedTime;
+
+  if (!state.started) {
+    renderer.render(scene, camera);
+    return;
+  }
+
+  updateTimeOfDay(delta);
+  updateRescueStretcher(delta, elapsed);
+
+  if (!state.unconscious) {
+    if (!state.sleeping && !state.modalOpen) handleMovement(delta);
+    updateCamera();
+  }
+
+  updateHungerThirst(delta);
+  updateWoundAndBlood(delta);
+  updateDogs(delta, elapsed);
+  updateGuard(delta, elapsed);
+  updateStation(delta);
+  updateRemotePlayers(delta);
+  updateInteractPrompt();
+  updateBloodEffects(delta);
+  updateDayNightVisuals();
+  if (peer) broadcastState(delta);
+
+  hudTimer -= delta;
+  if (hudTimer <= 0) { hudTimer = 0.15; updateHUD(); }
+
+  saveTimer -= delta;
+  if (saveTimer <= 0) { saveTimer = 5; persistSave(); }
+
+  renderer.render(scene, camera);
+}
+
+// ==========================================
+// СТАРТ
+// ==========================================
+setupMenuInput();
+updateWinsUI();
+updateMenuSaveUI();
+renderFriendsListMenu();
+renderFriendsListHud();
+updateRoomUI();
+</script>
+</body>
+</html>
