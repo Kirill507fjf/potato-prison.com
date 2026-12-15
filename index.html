@@ -13,74 +13,28 @@
   html, body { height: 100%; }
   body { margin: 0; overflow: hidden; background: #0b1215; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; touch-action: none; }
   #game { position: fixed; inset: 0; }
-
-  #bloodOverlay {
-    position: fixed; inset: 0; pointer-events: none; z-index: 4;
-    box-shadow: inset 0 0 90px rgba(210, 20, 20, 0); transition: box-shadow 0.4s;
-  }
-
-  .wins-corner {
-    position: fixed; top: 12px; left: 12px; z-index: 32;
-    background: linear-gradient(135deg, rgba(46, 36, 12, 0.94), rgba(24, 19, 7, 0.94));
-    border: 2px solid #e6b83a; border-radius: 10px;
-    padding: 7px 13px; font-size: 14px; font-weight: 800; color: #ffe37a;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.5); pointer-events: none;
-  }
-
-  #menu {
-    position: fixed; inset: 0; z-index: 25;
-    display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 20% 15%, #2b4c39 0%, #101c18 55%, #070d0b 100%);
-    padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  }
-  .panel {
-    width: min(560px, 96vw); padding: 22px;
-    background: rgba(19, 30, 24, 0.96); border: 3px solid #69a14e;
-    border-radius: 16px; text-align: center;
-    box-shadow: 0 25px 80px rgba(0,0,0,0.85);
-    max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  }
-  .logo-badge {
-    display: inline-block; background: #26402f; border: 1px solid #75b852;
-    color: #9be675; font-size: 11px; font-weight: bold; padding: 3px 10px;
-    border-radius: 99px; margin-bottom: 6px;
-  }
+  #bloodOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 4; box-shadow: inset 0 0 90px rgba(210, 20, 20, 0); transition: box-shadow 0.4s; }
+  .wins-corner { position: fixed; top: 12px; left: 12px; z-index: 32; background: linear-gradient(135deg, rgba(46, 36, 12, 0.94), rgba(24, 19, 7, 0.94)); border: 2px solid #e6b83a; border-radius: 10px; padding: 7px 13px; font-size: 14px; font-weight: 800; color: #ffe37a; box-shadow: 0 6px 20px rgba(0,0,0,0.5); pointer-events: none; }
+  #menu { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 20% 15%, #2b4c39 0%, #101c18 55%, #070d0b 100%); padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .panel { width: min(560px, 96vw); padding: 22px; background: rgba(19, 30, 24, 0.96); border: 3px solid #69a14e; border-radius: 16px; text-align: center; box-shadow: 0 25px 80px rgba(0,0,0,0.85); max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .logo-badge { display: inline-block; background: #26402f; border: 1px solid #75b852; color: #9be675; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px; }
   h1 { font-size: 27px; margin: 0 0 4px; text-shadow: 2px 3px 0 #000; }
   .subtitle { color: #b5cfb7; font-size: 13px; margin: 0 0 14px; }
-
   .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #0d1612; padding: 5px; border-radius: 10px; border: 1px solid #2c4233; }
-  .tab-btn {
-    flex: 1; padding: 9px; margin: 0; border: none; border-radius: 7px;
-    background: transparent; color: #9db89f; font-weight: 700; font-size: 13px; cursor: pointer;
-    border-bottom: none !important;
-  }
+  .tab-btn { flex: 1; padding: 9px; margin: 0; border: none; border-radius: 7px; background: transparent; color: #9db89f; font-weight: 700; font-size: 13px; cursor: pointer; border-bottom: none !important; }
   .tab-btn.active { background: #4d8a34; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
   .tab-pane { display: none; text-align: left; }
   .tab-pane.active { display: block; }
-
   .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
-  .choice-card {
-    background: #101b15; border: 2px solid #2e4535; border-radius: 10px;
-    padding: 10px; cursor: pointer; transition: 0.15s; text-align: left;
-  }
+  .choice-card { background: #101b15; border: 2px solid #2e4535; border-radius: 10px; padding: 10px; cursor: pointer; transition: 0.15s; text-align: left; }
   .choice-card:hover { border-color: #6ab04c; transform: translateY(-1px); }
   .choice-card.selected { border-color: #8ce05a; background: #1c3324; box-shadow: 0 0 14px rgba(140, 224, 90, 0.2); }
   .choice-card b { display: block; font-size: 13px; margin-bottom: 2px; }
   .choice-card span { font-size: 11px; color: #a7c2aa; }
-
   label { display: block; text-align: left; font-size: 12px; color: #9ec2a0; margin-top: 10px; margin-bottom: 4px; font-weight: 600; }
-  select, input, button {
-    width: 100%; padding: 10px 12px; margin-top: 4px;
-    border: 2px solid #354e3c; border-radius: 8px; font-size: 14px;
-    background: #0e1813; color: #fff; outline: none;
-    font-family: inherit;
-  }
+  select, input, button { width: 100%; padding: 10px 12px; margin-top: 4px; border: 2px solid #354e3c; border-radius: 8px; font-size: 14px; background: #0e1813; color: #fff; outline: none; font-family: inherit; }
   input:focus, select:focus { border-color: #82d152; }
-  button {
-    background: #67b43c; color: #0b1807; font-weight: 800;
-    border: none; border-bottom: 4px solid #417a21;
-    cursor: pointer; transition: transform 0.08s, background 0.15s;
-  }
+  button { background: #67b43c; color: #0b1807; font-weight: 800; border: none; border-bottom: 4px solid #417a21; cursor: pointer; transition: transform 0.08s, background 0.15s; }
   button:hover { background: #80d64f; }
   button:active { transform: translateY(2px); border-bottom-width: 2px; }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -88,110 +42,35 @@
   button.secondary:hover { background: #467698; }
   button.gold { background: #d4a12a; color: #1f1402; border-bottom-color: #8f6812; }
   button.gold:hover { background: #edb93e; }
-
   .row { display: flex; gap: 8px; margin-top: 6px; }
   .row > * { flex: 1; }
   #status { margin-top: 8px; font-size: 12px; color: #b5d6b7; text-align: center; min-height: 16px; }
-
-  .friend-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: #0f1914; border: 1px solid #324a39; padding: 8px 10px; border-radius: 8px; margin-top: 6px;
-  }
+  .friend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0f1914; border: 1px solid #324a39; padding: 8px 10px; border-radius: 8px; margin-top: 6px; }
   .friend-row button { width: auto; padding: 6px 10px; margin: 0; font-size: 12px; }
-
   #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 6; }
-  .info {
-    position: absolute; top: 54px; left: 12px;
-    background: rgba(12, 20, 16, 0.86); border: 2px solid #4e6f54;
-    padding: 10px 13px; border-radius: 10px; line-height: 1.5; font-size: 13px;
-    min-width: 235px;
-  }
+  .info { position: absolute; top: 54px; left: 12px; background: rgba(12, 20, 16, 0.86); border: 2px solid #4e6f54; padding: 10px 13px; border-radius: 10px; line-height: 1.5; font-size: 13px; min-width: 235px; }
   .bars { margin-top: 6px; padding-top: 6px; border-top: 1px solid #314936; display: grid; gap: 4px; }
   .bar-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
   .bar-track { flex: 1; height: 9px; background: #0a100d; border-radius: 5px; overflow: hidden; border: 1px solid #384e3c; }
   .bar-fill { height: 100%; transition: width 0.2s; }
-
-  .top-right {
-    position: absolute; top: 12px; right: 12px;
-    display: flex; gap: 7px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 52vw;
-  }
-  .hud-btn {
-    width: auto; padding: 8px 11px; margin: 0; font-size: 12px;
-    background: rgba(16, 26, 21, 0.92); color: #fff;
-    border: 2px solid #59825d; border-bottom-width: 3px; position: relative;
-  }
+  .top-right { position: absolute; top: 12px; right: 12px; display: flex; gap: 7px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 52vw; }
+  .hud-btn { width: auto; padding: 8px 11px; margin: 0; font-size: 12px; background: rgba(16, 26, 21, 0.92); color: #fff; border: 2px solid #59825d; border-bottom-width: 3px; position: relative; }
   .hud-btn:hover { background: #294233; }
-  .badge {
-    position: absolute; top: -6px; right: -6px;
-    background: #e3483b; color: #fff; font-size: 10px; font-weight: bold;
-    padding: 2px 5px; border-radius: 99px; display: none;
-  }
-
-  .consumables {
-    position: absolute; bottom: 14px; left: 12px;
-    display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap;
-  }
-  .cons-btn {
-    width: auto; padding: 7px 10px; margin: 0; font-size: 12px;
-    background: rgba(16, 26, 21, 0.9); color: #fff;
-    border: 2px solid #6b8f5e; border-bottom-width: 3px;
-  }
-
-  #message {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    background: rgba(12, 20, 16, 0.9); border: 2px solid #6b9169;
-    padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: bold;
-    text-align: center; max-width: 38vw;
-  }
-  #alertBanner {
-    position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
-    background: rgba(180, 32, 28, 0.94); border: 2px solid #ff9d96;
-    padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: bold;
-    display: none; animation: pulse 0.65s infinite alternate; text-align: center;
-  }
+  .badge { position: absolute; top: -6px; right: -6px; background: #e3483b; color: #fff; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 99px; display: none; }
+  .consumables { position: absolute; bottom: 14px; left: 12px; display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; }
+  .cons-btn { width: auto; padding: 7px 10px; margin: 0; font-size: 12px; background: rgba(16, 26, 21, 0.9); color: #fff; border: 2px solid #6b8f5e; border-bottom-width: 3px; }
+  #message { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: rgba(12, 20, 16, 0.9); border: 2px solid #6b9169; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: bold; text-align: center; max-width: 38vw; }
+  #alertBanner { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); background: rgba(180, 32, 28, 0.94); border: 2px solid #ff9d96; padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: bold; display: none; animation: pulse 0.65s infinite alternate; text-align: center; }
   @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.04); } }
-
-  #rescueBanner {
-    display: none; position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%);
-    z-index: 20; background: rgba(20, 28, 34, 0.94); border: 3px solid #ff6b63;
-    border-radius: 14px; padding: 14px 24px; text-align: center; min-width: 300px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
-  }
-
-  #crosshair {
-    position: absolute; top: 50%; left: 50%;
-    width: 10px; height: 10px; transform: translate(-50%, -50%);
-    border: 2px solid rgba(255,255,255,0.92); border-radius: 50%;
-    box-shadow: 0 0 4px #000;
-  }
-  #interactPrompt {
-    position: absolute; top: 55%; left: 50%; transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.82); border: 2px solid #82d44e;
-    padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold;
-    display: none; text-align: center;
-  }
-  #hint {
-    position: absolute; bottom: 14px; right: 12px;
-    background: rgba(12, 20, 16, 0.82); padding: 7px 12px;
-    border-radius: 8px; font-size: 11px; color: #cde0ce;
-  }
-
-  #mobile {
-    display: none; position: absolute; bottom: 60px; left: 16px; right: 16px;
-    justify-content: space-between; align-items: flex-end; pointer-events: none;
-  }
-  #stick {
-    width: 112px; height: 112px; border-radius: 50%;
-    background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.45);
-    position: relative; touch-action: none; pointer-events: auto;
-  }
-  #knob {
-    width: 44px; height: 44px; background: rgba(255,255,255,0.75);
-    border-radius: 50%; position: absolute; left: 32px; top: 32px;
-  }
+  #rescueBanner { display: none; position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); z-index: 20; background: rgba(20, 28, 34, 0.94); border: 3px solid #ff6b63; border-radius: 14px; padding: 14px 24px; text-align: center; min-width: 300px; box-shadow: 0 12px 40px rgba(0,0,0,0.8); }
+  #crosshair { position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; transform: translate(-50%, -50%); border: 2px solid rgba(255,255,255,0.92); border-radius: 50%; box-shadow: 0 0 4px #000; }
+  #interactPrompt { position: absolute; top: 55%; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.82); border: 2px solid #82d44e; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; display: none; text-align: center; }
+  #hint { position: absolute; bottom: 14px; right: 12px; background: rgba(12, 20, 16, 0.82); padding: 7px 12px; border-radius: 8px; font-size: 11px; color: #cde0ce; }
+  #mobile { display: none; position: absolute; bottom: 60px; left: 16px; right: 16px; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+  #stick { width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.45); position: relative; touch-action: none; pointer-events: auto; }
+  #knob { width: 44px; height: 44px; background: rgba(255,255,255,0.75); border-radius: 50%; position: absolute; left: 32px; top: 32px; }
   #actions { display: flex; gap: 8px; pointer-events: auto; }
   #actions button { width: 74px; height: 60px; margin: 0; font-size: 12px; border-radius: 10px; }
-
   @media (pointer: coarse) {
     #mobile { display: flex; }
     #hint { display: none; }
@@ -201,55 +80,27 @@
     .hud-btn { padding: 6px 8px; font-size: 11px; }
     .consumables { bottom: 180px; }
   }
-
   body[data-device="touch"] .desktop-only { display: none !important; }
   body[data-device="desktop"] .touch-only { display: none !important; }
-
-  .modal {
-    display: none; position: fixed; inset: 0; z-index: 35;
-    background: rgba(0, 0, 0, 0.74); align-items: center; justify-content: center; padding: 14px;
-    overflow-y: auto; -webkit-overflow-scrolling: touch;
-  }
+  .modal { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, 0.74); align-items: center; justify-content: center; padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal.open { display: flex; }
-  .modal-card {
-    width: min(540px, 96vw); max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    background: #18241d; border: 3px solid #6b9e54; border-radius: 14px;
-    padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.88); text-align: center;
-  }
+  .modal-card { width: min(540px, 96vw); max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #18241d; border: 3px solid #6b9e54; border-radius: 14px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.88); text-align: center; }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .modal-header h2 { margin: 0; font-size: 19px; }
   .close-btn { width: auto; padding: 6px 12px; margin: 0; background: #a83c35; color: #fff; border-bottom-color: #6b221e; }
-
-  #peelCanvas {
-    background: #2b2015; border: 3px solid #8a643b; border-radius: 12px;
-    cursor: none; touch-action: none; max-width: 100%; display: block; margin: 8px auto;
-  }
-  .progress-bar {
-    width: 100%; height: 16px; background: #0f1612; border-radius: 8px;
-    overflow: hidden; border: 2px solid #446148; margin: 6px 0;
-  }
+  #peelCanvas { background: #2b2015; border: 3px solid #8a643b; border-radius: 12px; cursor: none; touch-action: none; max-width: 100%; display: block; margin: 8px auto; }
+  .progress-bar { width: 100%; height: 16px; background: #0f1612; border-radius: 8px; overflow: hidden; border: 2px solid #446148; margin: 6px 0; }
   .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #74c446, #b9e05a); transition: width 0.08s; }
-
-  .shop-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    background: #111b16; border: 2px solid #354c3b; border-radius: 10px;
-    padding: 9px 11px; margin-bottom: 8px; text-align: left;
-  }
+  .shop-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #111b16; border: 2px solid #354c3b; border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; text-align: left; }
   .shop-item h4 { margin: 0 0 2px; font-size: 14px; }
   .shop-item p { margin: 0; font-size: 11px; color: #a8c0aa; }
   .shop-item button { width: auto; min-width: 96px; margin: 0; padding: 8px 10px; font-size: 12px; }
-
-  #sleepFade {
-    position: fixed; inset: 0; z-index: 45; background: #000;
-    display: none; align-items: center; justify-content: center; flex-direction: column;
-    font-size: 25px; font-weight: bold; opacity: 0; transition: opacity 0.6s; text-align: center; padding: 20px;
-  }
+  .shop-item.legendary { border-color: #ffb84d; background: linear-gradient(135deg, #1a1408, #111b16); box-shadow: 0 0 14px rgba(255, 184, 77, 0.25); }
+  .shop-item.legendary h4 { color: #ffd452; }
+  #sleepFade { position: fixed; inset: 0; z-index: 45; background: #000; display: none; align-items: center; justify-content: center; flex-direction: column; font-size: 25px; font-weight: bold; opacity: 0; transition: opacity 0.6s; text-align: center; padding: 20px; }
   #nameTags { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
-  .nametag {
-    position: absolute; transform: translate(-50%, -100%);
-    background: rgba(0,0,0,0.65); padding: 2px 7px; border-radius: 4px;
-    font-size: 12px; font-weight: bold; white-space: nowrap;
-  }
+  .nametag { position: absolute; transform: translate(-50%, -100%); background: rgba(0,0,0,0.65); padding: 2px 7px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+  .rat-tag { color: #ffb87a; text-shadow: 0 0 4px #000, 0 0 8px #ff9d4d; }
 </style>
 </head>
 <body>
@@ -365,7 +216,8 @@
     🧺 В руках: <b id="uiHeld">0</b> / <span id="uiMaxHeld">5</span><br>
     🍽️ Стол / Станция: <b id="uiTable">0</b> / <b id="uiStation">0</b><br>
     💰 Деньги: <b id="uiMoney">0</b> ₽<br>
-    📅 День <b id="uiDay">1</b> · <span id="uiTime">Утро</span> · 👥 <b id="uiPlayers">1</b>
+    📅 День <b id="uiDay">1</b> · <span id="uiTime">Утро</span> · 👥 <b id="uiPlayers">1</b><br>
+    🐀 Мира: <b id="uiRat">нет</b>
 
     <div class="bars">
       <div class="bar-row">❤️ <div class="bar-track"><div id="barHp" class="bar-fill" style="width:100%;background:#e34942;"></div></div> <span id="valHp">100</span></div>
@@ -532,6 +384,10 @@ function defaultSaveData() {
   return { saveVersion: 2, wins: 0, friends: [], activeRun: null };
 }
 
+function defaultUpgrades() {
+  return { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0, rat: 0 };
+}
+
 function migrateSave(data) {
   const base = defaultSaveData();
   if (!data || typeof data !== 'object') return base;
@@ -552,7 +408,7 @@ function migrateSave(data) {
         foodCount: Number(data.foodCount ?? 1),
         waterCount: Number(data.waterCount ?? 1),
         bandageCount: Number(data.bandageCount ?? 1),
-        upgrades: { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0, ...(data.upgrades || {}) },
+        upgrades: { ...defaultUpgrades(), ...(data.upgrades || {}) },
         mailClaimedDay: Number(data.mailClaimedDay || 0),
         runWon: Boolean(data.runWon || false)
       };
@@ -565,7 +421,7 @@ function migrateSave(data) {
     friends: Array.isArray(data.friends) ? data.friends : [],
     activeRun: data.activeRun ? {
       ...data.activeRun,
-      upgrades: { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0, ...(data.activeRun.upgrades || {}) }
+      upgrades: { ...defaultUpgrades(), ...(data.activeRun.upgrades || {}) }
     } : null
   };
 }
@@ -620,6 +476,10 @@ function playSound(type) {
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(290, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
       gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
       osc.start(now); osc.stop(now + 0.13);
+    } else if (type === 'squeak') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(1400, now); osc.frequency.exponentialRampToValueAtTime(2200, now + 0.08);
+      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+      osc.start(now); osc.stop(now + 0.09);
     } else if (type === 'mail' || type === 'win') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.09); osc.frequency.setValueAtTime(784, now + 0.18);
@@ -653,7 +513,7 @@ const state = {
   heldPotatoes: [], maxHeld: 5, tablePotatoes: [], stationStored: 0, stationProgress: 0,
   hp: 100, hunger: 100, thirst: 100, woundLevel: 0, foodCount: 1, waterCount: 1, bandageCount: 1,
   idleSeconds: 0, sleeping: false, modalOpen: false, unconscious: false, rescueTimer: 15,
-  upgrades: { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0 },
+  upgrades: defaultUpgrades(),
   mailClaimedDay: 0
 };
 
@@ -672,8 +532,14 @@ let bloodDropGeo, bloodMat, puddleGeo;
 let wasNight = false, hudTimer = 0, saveTimer = 0;
 let engineReady = false, gameStarting = false;
 
-// Глобальные выбранные опции меню
 let selectedMap = 'prison', selectedPerk = 'money';
+
+// КРЫСА МИРА
+let ratNPC = null, ratTag = null, ratTimer = 0;
+const RAT_DELIVER_INTERVAL = 0.1; // 10 картошек в секунду
+
+// СЕРДЕЧКИ
+let heartParticles = [], heartTex = null;
 
 let peer = null, isHost = false, connections = {}, remotePlayers = {}, myPeerId = '';
 let voiceStream = null, voiceEnabled = false, PeerCtor = null, roomCodeCurrent = '';
@@ -817,6 +683,293 @@ function createMinecraftCharacter(shirtTex, pantsColor = 0x2f435a) {
   const eyeR = eyeL.clone(); eyeR.position.x = 0.11;
   group.add(leftLeg, rightLeg, torso, leftArm, rightArm, head, eyeL, eyeR);
   return { group, parts: { leftLeg, rightLeg, leftArm, rightArm, head, armWound } };
+}
+
+// ==========================================
+// СЕРДЕЧКИ НАД КРЫСОЙ
+// ==========================================
+function initHeartTexture() {
+  if (heartTex) return heartTex;
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 64, 64);
+
+  ctx.beginPath();
+  ctx.moveTo(32, 58);
+  ctx.bezierCurveTo(4, 38, 4, 12, 20, 12);
+  ctx.bezierCurveTo(28, 12, 32, 20, 32, 20);
+  ctx.bezierCurveTo(32, 20, 36, 12, 44, 12);
+  ctx.bezierCurveTo(60, 12, 60, 38, 32, 58);
+  ctx.closePath();
+
+  const grad = ctx.createRadialGradient(24, 22, 2, 32, 32, 30);
+  grad.addColorStop(0, '#ffb3c8');
+  grad.addColorStop(0.5, '#ff4d7a');
+  grad.addColorStop(1, '#c81e4a');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(22, 20, 4, 3, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.fill();
+
+  heartTex = new THREE.CanvasTexture(c);
+  heartTex.colorSpace = THREE.SRGBColorSpace;
+  return heartTex;
+}
+
+function spawnHeartAboveRat() {
+  if (!ratNPC || !scene) return;
+  const tex = initHeartTexture();
+  const smat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  const sprite = new THREE.Sprite(smat);
+  sprite.scale.set(0.32, 0.32, 0.32);
+  const gp = ratNPC.group.position;
+  sprite.position.set(
+    gp.x + (Math.random() - 0.5) * 0.45,
+    gp.y + 0.42 + Math.random() * 0.18,
+    gp.z + (Math.random() - 0.5) * 0.45
+  );
+  scene.add(sprite);
+  heartParticles.push({
+    sprite,
+    vy: 0.7 + Math.random() * 0.45,
+    vx: (Math.random() - 0.5) * 0.35,
+    vz: (Math.random() - 0.5) * 0.15,
+    life: 1.6,
+    maxLife: 1.6,
+    baseScale: 0.3 + Math.random() * 0.1
+  });
+}
+
+function updateHearts(delta) {
+  for (let i = heartParticles.length - 1; i >= 0; i--) {
+    const h = heartParticles[i];
+    h.life -= delta;
+    h.sprite.position.y += h.vy * delta;
+    h.sprite.position.x += h.vx * delta;
+    h.sprite.position.z += h.vz * delta;
+    const t = Math.max(0, h.life / h.maxLife);
+    h.sprite.material.opacity = t;
+    const grow = (1 - t) * 0.6 + 0.5;
+    h.sprite.scale.setScalar(h.baseScale * grow);
+    if (h.life <= 0) {
+      scene.remove(h.sprite);
+      h.sprite.material.dispose();
+      heartParticles.splice(i, 1);
+    }
+  }
+}
+
+// ==========================================
+// КРЫСА МИРА — МАЛЕНЬКАЯ, БЕЛЫЕ ГЛАЗА + КРАСНЫЕ ЗРАЧКИ, ДЛИННЫЙ ХВОСТ
+// ==========================================
+function spawnRat() {
+  if (ratNPC) return;
+
+  const group = new THREE.Group();
+  const furMat = new THREE.MeshStandardMaterial({ color: 0x9d8b78, roughness: 0.9 });
+  const darkFurMat = new THREE.MeshStandardMaterial({ color: 0x6a5c4b, roughness: 0.9 });
+  const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf0b5b5, roughness: 0.7 });
+  const whiteEyeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1 });
+  const redPupilMat = new THREE.MeshBasicMaterial({ color: 0xff2030 });
+
+  // Тело (маленькое)
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.32), furMat);
+  body.position.y = 0.1;
+  body.castShadow = true;
+  group.add(body);
+
+  // Голова
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.12, 0.15), furMat);
+  head.position.set(0, 0.13, -0.2);
+  head.castShadow = true;
+  group.add(head);
+
+  // Нос
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.04), pinkMat);
+  nose.position.set(0, 0.11, -0.29);
+  group.add(nose);
+
+  // Уши
+  const earGeo = new THREE.SphereGeometry(0.045, 8, 6);
+  const earL = new THREE.Mesh(earGeo, pinkMat);
+  earL.position.set(-0.065, 0.2, -0.18);
+  earL.scale.set(1, 1.2, 0.5);
+  const earR = earL.clone();
+  earR.position.x = 0.065;
+  group.add(earL, earR);
+
+  // БЕЛЫЕ ГЛАЗА (склера)
+  const eyeGeo = new THREE.SphereGeometry(0.032, 10, 10);
+  const eyeL = new THREE.Mesh(eyeGeo, whiteEyeMat);
+  eyeL.position.set(-0.04, 0.15, -0.245);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.04;
+  group.add(eyeL, eyeR);
+
+  // КРАСНЫЕ ЗРАЧКИ (светящиеся)
+  const pupilGeo = new THREE.SphereGeometry(0.017, 8, 8);
+  const pupilL = new THREE.Mesh(pupilGeo, redPupilMat);
+  pupilL.position.set(-0.04, 0.15, -0.268);
+  const pupilR = pupilL.clone();
+  pupilR.position.x = 0.04;
+  group.add(pupilL, pupilR);
+
+  // ДЛИННЫЙ ХВОСТ (состоит из сегментов)
+  const tailGroup = new THREE.Group();
+  const seg1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.42), pinkMat);
+  seg1.position.set(0, 0, 0.2);
+  const seg2 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, 0.4), pinkMat);
+  seg2.position.set(0, -0.02, 0.58);
+  seg2.rotation.x = -0.18;
+  const seg3 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.34), pinkMat);
+  seg3.position.set(0, -0.07, 0.92);
+  seg3.rotation.x = -0.35;
+  const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.017, 6, 6), pinkMat);
+  tailTip.position.set(0, -0.14, 1.1);
+  tailGroup.add(seg1, seg2, seg3, tailTip);
+  tailGroup.position.set(0, 0.12, 0.14);
+  group.add(tailGroup);
+
+  // Лапки
+  const legGeo = new THREE.BoxGeometry(0.04, 0.07, 0.04);
+  const legFL = new THREE.Mesh(legGeo, darkFurMat); legFL.position.set(-0.07, 0.04, -0.1);
+  const legFR = legFL.clone(); legFR.position.x = 0.07;
+  const legBL = legFL.clone(); legBL.position.z = 0.1;
+  const legBR = legBL.clone(); legBR.position.x = 0.07;
+  group.add(legFL, legFR, legBL, legBR);
+
+  // Усы (тонкие чёрные линии)
+  const whiskerMat = new THREE.MeshBasicMaterial({ color: 0x222222 });
+  const wGeo = new THREE.BoxGeometry(0.006, 0.006, 0.14);
+  for (const side of [-1, 1]) {
+    for (const yOff of [-0.008, 0.005]) {
+      const w = new THREE.Mesh(wGeo, whiskerMat);
+      w.position.set(side * 0.04, 0.11 + yOff, -0.31);
+      w.rotation.y = side * 0.35;
+      w.rotation.z = side * 0.1;
+      group.add(w);
+    }
+  }
+
+  // Маленький размер
+  group.scale.set(0.85, 0.85, 0.85);
+  group.position.set(0, 0, 9);
+  scene.add(group);
+
+  // Табличка
+  const tag = document.createElement('div');
+  tag.className = 'nametag rat-tag';
+  tag.textContent = '🐀 Мира';
+  document.getElementById('nameTags').appendChild(tag);
+  ratTag = tag;
+
+  // Интерактивная зона для глажки
+  const interactable = {
+    type: 'rat',
+    pos: new THREE.Vector3(group.position.x, 0, group.position.z),
+    radius: 2.6,
+    getLabel: () => '🐀 [E] Погладить Миру'
+  };
+  interactables.push(interactable);
+
+  ratNPC = {
+    group, tail: tailGroup, tailTip,
+    earL, earR,
+    happyTimer: 0,
+    interactable
+  };
+}
+
+// ==========================================
+// ГЛАЖЕНЬЕ КРЫСЫ
+// ==========================================
+function petRat() {
+  if (!ratNPC) return;
+  if (ratNPC.happyTimer > 0) {
+    ratNPC.happyTimer = Math.min(3.5, ratNPC.happyTimer + 1.4);
+  } else {
+    ratNPC.happyTimer = 2.6;
+    showMessage('🐀 Мира довольно пищит и мурчит!');
+  }
+  playSound('squeak');
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => { if (ratNPC) spawnHeartAboveRat(); }, i * 90);
+  }
+}
+
+// ==========================================
+// ОБНОВЛЕНИЕ КРЫСЫ
+// ==========================================
+function updateRat(delta, elapsed) {
+  if (ratTag) ratTag.style.display = 'none';
+  if (!ratNPC || state.upgrades.rat !== 1) return;
+
+  // Доставка 10 картошек в секунду
+  ratTimer += delta;
+  let guard = 0;
+  while (ratTimer >= RAT_DELIVER_INTERVAL && guard < 50) {
+    ratTimer -= RAT_DELIVER_INTERVAL;
+    guard++;
+    if (state.pileRemaining <= 0) break;
+    const v = removeRandomPotatoFromPile();
+    if (!v) break;
+    const peelOpen = state.modalOpen && document.getElementById('peelModal').classList.contains('open');
+    if (peelOpen) {
+      peelBatch.push(v);
+      document.getElementById('peelLeft').textContent = peelBatch.length;
+    } else {
+      state.tablePotatoes.push(v);
+      updateTableVisuals();
+    }
+  }
+
+  // Анимация: глажка ИЛИ обычная
+  if (ratNPC.happyTimer > 0) {
+    ratNPC.happyTimer -= delta;
+    const t = elapsed * 18;
+    // Счастливое покачивание
+    ratNPC.group.rotation.z = Math.sin(t) * 0.4;
+    ratNPC.group.rotation.y = Math.sin(t * 0.65) * 0.3;
+    ratNPC.group.position.y = Math.abs(Math.sin(t)) * 0.17;
+    // Squash & stretch
+    const squish = 1 + Math.sin(t * 1.25) * 0.11;
+    ratNPC.group.scale.set(0.85 / squish, 0.85 * squish, 0.85);
+    // Быстрый виляющий хвост
+    ratNPC.tail.rotation.y = Math.sin(elapsed * 26) * 1.1;
+    ratNPC.tail.rotation.z = Math.sin(elapsed * 20) * 0.55;
+    // Ушки поднимаются
+    ratNPC.earL.rotation.z = 0.35 + Math.sin(t * 1.5) * 0.25;
+    ratNPC.earR.rotation.z = -0.35 - Math.sin(t * 1.5) * 0.25;
+  } else {
+    ratNPC.group.rotation.z = 0;
+    ratNPC.group.rotation.y = Math.sin(elapsed * 2) * 0.18;
+    ratNPC.group.position.y = Math.abs(Math.sin(elapsed * 8)) * 0.08;
+    ratNPC.group.scale.set(0.85, 0.85, 0.85);
+    ratNPC.tail.rotation.y = Math.sin(elapsed * 8) * 0.5;
+    ratNPC.tail.rotation.z = Math.sin(elapsed * 6) * 0.3;
+    ratNPC.earL.rotation.z = 0;
+    ratNPC.earR.rotation.z = 0;
+  }
+
+  // Интерактивка следует за крысой
+  if (ratNPC.interactable) {
+    ratNPC.interactable.pos.set(ratNPC.group.position.x, 0, ratNPC.group.position.z);
+  }
+
+  // Табличка
+  if (ratTag && camera) {
+    const g = ratNPC.group;
+    const v = new THREE.Vector3(g.position.x, g.position.y + 0.55, g.position.z).project(camera);
+    if (v.z < 1) {
+      ratTag.style.display = 'block';
+      ratTag.style.left = ((v.x * 0.5 + 0.5) * innerWidth) + 'px';
+      ratTag.style.top = ((-v.y * 0.5 + 0.5) * innerHeight) + 'px';
+    }
+  }
 }
 
 // ==========================================
@@ -1313,7 +1466,7 @@ function updateDogs(delta, elapsed) {
         d.phase = 'toTable'; d.wait = 0.4;
       } else {
         d.carriedPotato.visible = false; d.lowerJaw.rotation.x = 0;
-        if (state.tablePotatoes.length < 15) { state.tablePotatoes.push(d.carriedVariety); updateTableVisuals(); }
+        if (state.tablePotatoes.length < 9999) { state.tablePotatoes.push(d.carriedVariety); updateTableVisuals(); }
         d.phase = 'toPile'; d.wait = 0.7; updateHUD();
       }
     } else {
@@ -1413,6 +1566,7 @@ function interact() {
   else if (target.type === 'mail') openMailModal();
   else if (target.type === 'shop') openShopModal();
   else if (target.type === 'medbay') healInMedbay();
+  else if (target.type === 'rat') petRat();
 }
 
 function collectFromStation() {
@@ -1602,8 +1756,14 @@ function finishOnePotato() {
   peelBatch.shift(); playSound('coin'); broadcastProgress(); updateHUD(); persistSave();
 
   if (state.cleaned >= state.goal && !state.runWon) { closeAllModals(); checkWinCondition(); return; }
+
   if (peelBatch.length > 0) setupNextPotato();
-  else {
+  else if (state.tablePotatoes.length > 0) {
+    peelBatch = [...state.tablePotatoes];
+    state.tablePotatoes = [];
+    updateTableVisuals();
+    setupNextPotato();
+  } else {
     closeAllModals();
     showMessage(peelQuality < 70 ? `⚠️ Плохая чистка от спешки! Дали мало: +${earned} ₽` : `✅ Чисто! +${earned} ₽`);
   }
@@ -1622,7 +1782,8 @@ const SHOP_ITEMS = [
   { id: 'basket', name: '🧺 Большая корзина', desc: () => `+4 места в руках (Сейчас: ${state.maxHeld})`, cost: () => 120 + state.upgrades.basket * 140, max: 5, level: () => state.upgrades.basket, buy: () => { state.upgrades.basket++; state.maxHeld += 4; } },
   { id: 'boots', name: '👟 Турбо-берцы', desc: () => `Увеличивают скорость бега (Ур. ${state.upgrades.boots}/4)`, cost: () => 100 + state.upgrades.boots * 110, max: 4, level: () => state.upgrades.boots, buy: () => state.upgrades.boots++ },
   { id: 'station', name: '🏭 Станция авточистки', desc: () => `Сама чистит картошку, а ты забираешь и получаешь ₽! (Ур. ${state.upgrades.station}/5)`, cost: () => 350 + state.upgrades.station * 320, max: 5, level: () => state.upgrades.station, buy: () => { state.upgrades.station++; if (stationVisualMesh) stationVisualMesh.visible = true; } },
-  { id: 'magnet', name: '🧲 Магнитный автосбор', desc: () => `Авто-сбор рядом с кучей и станцией! (${state.upgrades.magnet}/1)`, cost: () => 850, max: 1, level: () => state.upgrades.magnet, buy: () => { state.upgrades.magnet = 1; } }
+  { id: 'magnet', name: '🧲 Магнитный автосбор', desc: () => `Авто-сбор рядом с кучей и станцией! (${state.upgrades.magnet}/1)`, cost: () => 850, max: 1, level: () => state.upgrades.magnet, buy: () => { state.upgrades.magnet = 1; } },
+  { id: 'rat', name: '🐀 Крыса Мира (ЛЕГЕНДАРНАЯ)', desc: () => `Сама тащит по 10 картошек в секунду прямо на стол! А ты только чисти! Можно погладить [E] — она обожает! (${state.upgrades.rat}/1)`, cost: () => 5000, max: 1, level: () => state.upgrades.rat, legendary: true, buy: () => { state.upgrades.rat = 1; spawnRat(); showMessage('🐀 Крыса Мира теперь работает на тебя! Чисти без остановки!'); playSound('win'); } }
 ];
 
 function openShopModal() { openModal('shopModal'); renderShop(); }
@@ -1631,7 +1792,8 @@ function renderShop() {
   const list = document.getElementById('shopList'); list.innerHTML = '';
   SHOP_ITEMS.forEach(item => {
     const lvl = item.level(), maxed = lvl >= item.max, price = item.cost();
-    const div = document.createElement('div'); div.className = 'shop-item';
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (item.legendary ? ' legendary' : '');
     div.innerHTML = `<div><h4>${item.name}</h4><p>${item.desc()}</p></div>
       <button ${maxed || state.money < price ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>${maxed ? 'МАКС' : price + ' ₽'}</button>`;
     div.querySelector('button').addEventListener('click', () => {
@@ -1740,6 +1902,8 @@ function updateHUD() {
   $('uiDay').textContent = state.day;
   $('uiTime').textContent = getTimeLabel();
   $('uiPlayers').textContent = 1 + Object.keys(connections).length;
+  $('uiRat').textContent = state.upgrades.rat ? 'тащит 🥔×10/сек' : 'нет';
+  $('uiRat').style.color = state.upgrades.rat ? '#ffb84d' : '#9db89f';
   $('barHp').style.width = Math.max(0, state.hp) + '%';
   $('valHp').textContent = Math.max(0, Math.round(state.hp));
   $('barHunger').style.width = state.hunger + '%';
@@ -1761,10 +1925,9 @@ function updateHUD() {
 }
 
 // ==========================================
-// ВВОД: МЕНЮ (работает сразу, до запуска 3D)
+// ВВОД: МЕНЮ
 // ==========================================
 function setupMenuInput() {
-  // Табы
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1774,7 +1937,6 @@ function setupMenuInput() {
     });
   });
 
-  // Карты
   const mapCont = document.getElementById('mapChoices');
   mapCont.querySelectorAll('.choice-card').forEach(card => {
     card.addEventListener('click', () => {
@@ -1784,7 +1946,6 @@ function setupMenuInput() {
     });
   });
 
-  // Перки
   const perkCont = document.getElementById('perkChoices');
   perkCont.querySelectorAll('.choice-card').forEach(card => {
     card.addEventListener('click', () => {
@@ -1794,11 +1955,9 @@ function setupMenuInput() {
     });
   });
 
-  // Старт / Продолжить
   document.getElementById('btnStart').addEventListener('click', () => startGame(false));
   document.getElementById('btnContinue').addEventListener('click', () => startGame(true));
 
-  // Сброс забега
   document.getElementById('btnResetRunSave').addEventListener('click', () => {
     globalSave.activeRun = null;
     persistSave();
@@ -1806,7 +1965,6 @@ function setupMenuInput() {
     setStatus('Забег сброшен. Победы и друзья сохранены.');
   });
 
-  // Друзья в меню
   document.getElementById('btnCreateRoom').addEventListener('click', () => { createRoom(); });
   document.getElementById('btnCopyInvite').addEventListener('click', async () => {
     if (!roomCodeCurrent) { setStatus('Сначала создай комнату.'); return; }
@@ -1828,7 +1986,6 @@ function setupMenuInput() {
     setStatus('Друг добавлен!');
   });
 
-  // ?room=CODE
   const urlRoom = new URLSearchParams(location.search).get('room');
   if (urlRoom) {
     const inp = document.getElementById('roomCode');
@@ -1837,7 +1994,7 @@ function setupMenuInput() {
 }
 
 // ==========================================
-// ВВОД: ИГРА (только после запуска 3D)
+// ВВОД: ИГРА
 // ==========================================
 function clampPitch() { pitch = Math.max(-1.2, Math.min(1.2, pitch)); }
 
@@ -1882,7 +2039,6 @@ function setupInput() {
   document.addEventListener('mouseup', () => { isMouseDragging = false; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-  // Мини-игра
   peelCanvas.addEventListener('mousedown', e => { isPeelingDrag = true; handlePeelMove(e.clientX, e.clientY); });
   peelCanvas.addEventListener('mousemove', e => { handlePeelMove(e.clientX, e.clientY); });
   peelCanvas.addEventListener('mouseup', () => { isPeelingDrag = false; });
@@ -1891,7 +2047,6 @@ function setupInput() {
   peelCanvas.addEventListener('touchmove', e => { e.preventDefault(); const t = e.touches[0]; handlePeelMove(t.clientX, t.clientY); }, { passive: false });
   peelCanvas.addEventListener('touchend', e => { e.preventDefault(); isPeelingDrag = false; }, { passive: false });
 
-  // Мобильный стик
   const stick = document.getElementById('stick');
   const knob = document.getElementById('knob');
   let stickActive = false, stickStartX = 0, stickStartY = 0;
@@ -1913,7 +2068,6 @@ function setupInput() {
   stick.addEventListener('pointercancel', endStick);
   stick.addEventListener('pointerleave', endStick);
 
-  // Кнопки HUD
   document.getElementById('btnFriendsHud').addEventListener('click', toggleFriendsModal);
   document.getElementById('btnShop').addEventListener('click', () => { if (state.started) openShopModal(); });
   document.getElementById('btnMail').addEventListener('click', () => { if (state.started) openMailModal(); });
@@ -1928,7 +2082,6 @@ function setupInput() {
   document.getElementById('btnMobInteract').addEventListener('click', interact);
   document.getElementById('btnMobVoice').addEventListener('click', toggleVoice);
 
-  // Победа
   document.getElementById('btnVictoryContinue').addEventListener('click', closeAllModals);
   document.getElementById('btnVictoryNewRun').addEventListener('click', () => {
     closeAllModals();
@@ -1938,6 +2091,7 @@ function setupInput() {
     clearWorld();
     buildWorld(state.mapType);
     for (let i = 0; i < state.upgrades.dogs; i++) spawnHelperDog();
+    if (state.upgrades.rat === 1) spawnRat();
     createGuard();
     state.started = true;
     if (fpArmGroup?.userData.sleeve) {
@@ -2214,7 +2368,6 @@ function handleNetData(conn, data) {
       if (data.name) { rp.name = data.name; rp.tag.textContent = data.name; }
     }
   } else if (data.type === 'progress') {
-    // расширяемо
   }
 }
 
@@ -2443,7 +2596,7 @@ function resetRun(mapType, playerName, perk, goal) {
   state.modalOpen = false;
   state.unconscious = false;
   state.rescueTimer = 15;
-  state.upgrades = { dogs: 0, peeler: 1, gloves: 0, basket: 0, boots: 0, station: 0, magnet: 0 };
+  state.upgrades = defaultUpgrades();
   state.mailClaimedDay = 0;
   if (state.perk === 'money') state.money += 60;
   else if (state.perk === 'gloves') state.upgrades.gloves += 1;
@@ -2464,7 +2617,7 @@ function loadRun(run) {
   state.foodCount = run.foodCount ?? 1;
   state.waterCount = run.waterCount ?? 1;
   state.bandageCount = run.bandageCount ?? 1;
-  state.upgrades = { dogs:0, peeler:1, gloves:0, basket:0, boots:0, station:0, magnet:0, ...(run.upgrades||{}) };
+  state.upgrades = { ...defaultUpgrades(), ...(run.upgrades || {}) };
   state.mailClaimedDay = run.mailClaimedDay || 0;
   state.runWon = !!run.runWon;
   state.heldPotatoes = [];
@@ -2493,6 +2646,10 @@ function clearWorld() {
   document.getElementById('nameTags').innerHTML = '';
   if (player) player.position.set(0, 0, 0);
   yaw = 0; pitch = 0;
+  // Очистить сердечки
+  heartParticles.forEach(h => { scene.remove(h.sprite); h.sprite.material.dispose(); });
+  heartParticles = [];
+  ratNPC = null; ratTag = null; ratTimer = 0;
 }
 
 // ==========================================
@@ -2604,6 +2761,7 @@ async function startGame(continueMode) {
 
     buildWorld(state.mapType);
     for (let i = 0; i < state.upgrades.dogs; i++) spawnHelperDog();
+    if (state.upgrades.rat === 1) spawnRat();
     createGuard();
 
     if (fpArmGroup?.userData.sleeve) {
@@ -2645,6 +2803,8 @@ function animate() {
   updateHungerThirst(delta);
   updateWoundAndBlood(delta);
   updateDogs(delta, elapsed);
+  updateRat(delta, elapsed);
+  updateHearts(delta);
   updateGuard(delta, elapsed);
   updateStation(delta);
   updateRemotePlayers(delta);
